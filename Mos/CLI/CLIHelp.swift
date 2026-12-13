@@ -352,6 +352,7 @@ extension CLIOptionRegistry {
         guard let storage = setting.storage else {
             switch setting.keyPath {
             case "scrollMode": return ScrollAppPolicyMode.inherit.rawValue
+            case "overrides": return [String]()
             case "includedInScrollAllowlist": return true
             case "buttonMode": return ButtonAppPolicyMode.inherit.rawValue
             default: return NSNull()

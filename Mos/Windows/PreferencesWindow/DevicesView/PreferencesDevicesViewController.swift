@@ -16,7 +16,6 @@ class PreferencesDevicesViewController: NSViewController {
     private let emptyStack = NSStackView()
     private let addButton = NSButton()
     private let removeButton = NSButton()
-    private var popover: NSPopover?
 
     private var devices: [ScrollDevice] {
         return Options.shared.device.devices.allElements
@@ -167,14 +166,14 @@ class PreferencesDevicesViewController: NSViewController {
             let title = info.name.isEmpty ? info.identity : "\(info.name)  (\(info.identity))"
             let item = NSMenuItem(title: title, action: #selector(addDevice(_:)), keyEquivalent: "")
             item.target = self
-            item.representedObject = DeviceInfoBox(info)
+            item.representedObject = info
             menu.addItem(item)
         }
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
     }
 
     @objc private func addDevice(_ sender: NSMenuItem) {
-        guard let info = (sender.representedObject as? DeviceInfoBox)?.info else { return }
+        guard let info = sender.representedObject as? PointingDeviceInfo else { return }
         Options.shared.device.devices.append(ScrollDevice(info: info))
         reload()
         if let row = devices.firstIndex(where: { $0.identity == info.identity }) {
@@ -186,7 +185,7 @@ class PreferencesDevicesViewController: NSViewController {
     @objc private func removeSelected(_ sender: Any?) {
         let row = tableView.selectedRow
         guard row >= 0, row < devices.count else { return }
-        popover?.close()
+        dismissSettings()
         Options.shared.device.devices.remove(from: devices[row].identity)
         reload()
     }
@@ -211,18 +210,32 @@ class PreferencesDevicesViewController: NSViewController {
 
     private func showSettings(forRow row: Int) {
         guard row < devices.count, let cell = tableView.view(atColumn: 0, row: row, makeIfNecessary: true) as? DeviceCellView else { return }
-        popover?.close()
+        dismissSettings()
         let device = devices[row]
-        let controller = DeviceSettingsViewController(device: device)
-        controller.onChange = { [weak self] in
+        // 与例外应用共用同一滚动设定页 (按设定项继承; 热键行对设备不可编辑)
+        let controller = Utils.instantiateControllerFromStoryboard(withIdentifier: PANEL_IDENTIFIER.scrollingWithApplication) as PreferencesScrollingWithApplicationViewController
+        controller.updateTargetDevice(with: device)
+        controller.updateParentData(with: tableView, for: row)
+        controller.onClose = { [weak self] in
             guard let self = self, let index = self.devices.firstIndex(of: device) else { return }
             self.reloadRow(index)
         }
-        let popover = NSPopover()
-        popover.behavior = .transient
-        popover.contentViewController = controller
-        popover.show(relativeTo: cell.editButton.bounds, of: cell.editButton, preferredEdge: .maxX)
-        self.popover = popover
+        presentAsPopover(controller, relativeTo: cell.editButton)
+    }
+
+    private func presentAsPopover(_ controller: NSViewController, relativeTo view: NSView) {
+        present(controller, asPopoverRelativeTo: view.bounds, of: view, preferredEdge: .maxX, behavior: .transient)
+    }
+
+    static func deviceIcon() -> NSImage? {
+        if #available(macOS 11.0, *), let image = NSImage(systemSymbolName: "computermouse", accessibilityDescription: nil) {
+            return image.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 24, weight: .regular))
+        }
+        return NSImage(named: "SF.gauge")
+    }
+
+    private func dismissSettings() {
+        presentedViewControllers?.forEach { dismiss($0) }
     }
 
     private func reloadRow(_ row: Int) {
@@ -240,13 +253,13 @@ class PreferencesDevicesViewController: NSViewController {
             return NSLocalizedString("overridesSummaryNone", comment: "")
         }
         let format = NSLocalizedString("overridesSummaryItemFormat", comment: "")
-        let items = DeviceScrollSetting.allCases.filter { differing.contains($0) }.map { setting -> String in
+        let items = ScrollSetting.allCases.filter { differing.contains($0) }.map { setting -> String in
             String(format: format, setting.localizedName, value(of: setting, in: device.scroll))
         }
         return items.joined(separator: NSLocalizedString("overridesSummarySeparator", comment: ""))
     }
 
-    private static func value(of setting: DeviceScrollSetting, in scroll: OPTIONS_SCROLL_DEFAULT) -> String {
+    private static func value(of setting: ScrollSetting, in scroll: OPTIONS_SCROLL_DEFAULT) -> String {
         let on = NSLocalizedString("overridesSummaryValueOn", comment: "")
         let off = NSLocalizedString("overridesSummaryValueOff", comment: "")
         switch setting {
@@ -255,6 +268,7 @@ class PreferencesDevicesViewController: NSViewController {
         case .step: return String(format: "%.2f", scroll.step)
         case .speed: return String(format: "%.2f", scroll.speed)
         case .duration: return String(format: "%.2f", scroll.duration)
+        case .dash, .toggle, .block: return ""
         }
     }
 }
@@ -290,11 +304,6 @@ extension PreferencesDevicesViewController: NSTableViewDataSource, NSTableViewDe
     func tableViewSelectionDidChange(_ notification: Notification) {
         updateRemoveButton()
     }
-}
-
-private final class DeviceInfoBox: NSObject {
-    let info: PointingDeviceInfo
-    init(_ info: PointingDeviceInfo) { self.info = info }
 }
 
 final class DeviceCellView: NSTableCellView {
@@ -339,17 +348,5 @@ final class DeviceCellView: NSTableCellView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-}
-
-extension DeviceScrollSetting {
-    var localizedName: String {
-        switch self {
-        case .smooth: return NSLocalizedString("scrollSettingNameSmooth", comment: "")
-        case .reverse: return NSLocalizedString("scrollSettingNameReverse", comment: "")
-        case .step: return NSLocalizedString("scrollSettingNameStep", comment: "")
-        case .speed: return NSLocalizedString("scrollSettingNameSpeed", comment: "")
-        case .duration: return NSLocalizedString("scrollSettingNameDuration", comment: "")
-        }
     }
 }

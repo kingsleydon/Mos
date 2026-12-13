@@ -69,14 +69,15 @@ enum LogiUsageBootstrap {
     }
 
     private static func appScrollCodes(app: Application, role: ScrollRole) -> Set<UInt16> {
-        guard app.scrollMode == .custom else { return [] }
-        let hotkey: ScrollHotkey? = {
+        // 只有本应用单独覆盖的热键需要额外 divert; 继承的热键已由全局部分覆盖
+        let (setting, hotkey): (ScrollSetting, ScrollHotkey?) = {
             switch role {
-            case .dash:   return app.scroll.dash
-            case .toggle: return app.scroll.toggle
-            case .block:  return app.scroll.block
+            case .dash:   return (.dash, app.scroll.dash)
+            case .toggle: return (.toggle, app.scroll.toggle)
+            case .block:  return (.block, app.scroll.block)
             }
         }()
+        guard app.activeOverrides.contains(setting) else { return [] }
         guard let h = hotkey, h.type == .mouse, LogiCenter.shared.isLogiCode(h.code) else { return [] }
         return [h.code]
     }

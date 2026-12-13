@@ -13,8 +13,9 @@ enum InputBypass {
     /// 键盘事件不在设备列表中, 不应调用此方法, 否则设备白名单会屏蔽键盘.
     static func shouldBypassPointingEvent(_ event: CGEvent) -> Bool {
         let options = Options.shared.device
-        // 未配置任何设备时不做识别 (此时白名单也不命中任何设备, 与 getTargetDevice 一致)
-        guard options.devices.count > 0 else { return false }
+        // 既无白名单也无停用设备时不可能放行, 跳过设备识别 (SPI 调用)
+        guard options.devices.count > 0,
+              options.allowlist || options.devices.allElements.contains(where: { $0.disabled }) else { return false }
         let device = ScrollUtils.shared.getTargetDevice(from: event)
         return !ScrollPolicyResolver.isDeviceActive(device, deviceAllowlist: options.allowlist)
     }
@@ -29,27 +30,25 @@ class BypassedPressTracker {
     }
     private var presses = Set<Press>()
 
-    private func press(for event: CGEvent, type: CGEventType) -> Press? {
-        switch type {
-        case .otherMouseDown, .otherMouseUp:
-            // 无底层 HID 事件 (合成 / 远程) 时以来源进程区分, 避免不同来源共用一条记录
-            let sender = PointingDeviceRegistry.shared.senderID(of: event)
-                ?? (1 << 48 | UInt64(UInt32(truncatingIfNeeded: event.getIntegerValueField(.eventSourceUnixProcessID))))
-            return Press(button: event.getIntegerValueField(.mouseEventButtonNumber), sender: sender)
-        default:
-            return nil
-        }
+    private func press(for event: CGEvent) -> Press {
+        // 无底层 HID 事件 (合成 / 远程) 时以来源进程区分, 避免不同来源共用一条记录
+        let sender = PointingDeviceRegistry.shared.senderID(of: event)
+            ?? (1 << 48 | UInt64(UInt32(truncatingIfNeeded: event.getIntegerValueField(.eventSourceUnixProcessID))))
+        return Press(button: event.getIntegerValueField(.mouseEventButtonNumber), sender: sender)
     }
 
     /// 是否忽略该事件 (只处理 otherMouseDown / otherMouseUp, 其余一律返回 false)
     func shouldBypass(_ event: CGEvent, type: CGEventType) -> Bool {
-        guard let press = press(for: event, type: type) else { return false }
-        if type == .otherMouseUp {
-            return presses.remove(press) != nil
+        switch type {
+        case .otherMouseUp:
+            return !presses.isEmpty && presses.remove(press(for: event)) != nil
+        case .otherMouseDown:
+            guard InputBypass.shouldBypassPointingEvent(event) else { return false }
+            presses.insert(press(for: event))
+            return true
+        default:
+            return false
         }
-        guard InputBypass.shouldBypassPointingEvent(event) else { return false }
-        presses.insert(press)
-        return true
     }
 
     func reset() {

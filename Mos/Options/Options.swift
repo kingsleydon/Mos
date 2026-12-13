@@ -415,27 +415,14 @@ extension Options {
     }
 
     static func decodeDevices(from data: Data) -> (devices: [ScrollDevice], unknownElements: [Any]) {
-        guard let array = (try? JSONSerialization.jsonObject(with: data)) as? [Any] else {
+        guard case let (devices, unknowns)? = OptionsCodec.decodeElementsWithUnknowns(ScrollDevice.self, from: data) else {
             NSLog("Devices data is not a JSON array, using empty list")
             return ([], [])
         }
-        var devices: [ScrollDevice] = []
-        var unknowns: [Any] = []
-        for element in array {
-            if let elementData = try? JSONSerialization.data(withJSONObject: element),
-               let device = try? JSONDecoder().decode(ScrollDevice.self, from: elementData) {
-                devices.append(device)
-            } else {
-                unknowns.append(element)
-            }
-        }
         return (devices, unknowns)
     }
-
     static func encodeDevices(_ devices: [ScrollDevice], mergingUnknowns unknowns: [Any]) throws -> Data {
-        let knownData = try JSONEncoder().encode(devices)
-        let known = (try JSONSerialization.jsonObject(with: knownData)) as? [Any] ?? []
-        return try JSONSerialization.data(withJSONObject: known + unknowns)
+        return try OptionsCodec.encodeElements(devices, mergingUnknowns: unknowns)
     }
 
     private func saveDevicesData() {

@@ -39,6 +39,21 @@ enum CLIAppEntryEditor {
         if keyPath == "scrollMode", let mode = canonical as? String {
             dict["scrollMode"] = mode
             dict["inherit"] = (mode == ScrollAppPolicyMode.inherit.rawValue)
+            // inherit 即无覆盖项; custom 且无覆盖项时解码为覆盖全部设定项
+            if mode == ScrollAppPolicyMode.inherit.rawValue {
+                dict["overrides"] = [String]()
+            }
+            return
+        }
+        if keyPath == "overrides", let names = canonical as? [String] {
+            dict["overrides"] = names
+            // 覆盖项决定 scrollMode (停用状态保持停用, 覆盖项作为草稿保留)
+            let mode = extract("scrollMode", from: dict) as? String
+            if mode != ScrollAppPolicyMode.disabled.rawValue {
+                let synced: ScrollAppPolicyMode = names.isEmpty ? .inherit : .custom
+                dict["scrollMode"] = synced.rawValue
+                dict["inherit"] = (synced == .inherit)
+            }
             return
         }
         if keyPath.hasPrefix("scroll.") {
@@ -46,6 +61,13 @@ enum CLIAppEntryEditor {
             var scroll = dict["scroll"] as? [String: Any] ?? [:]
             scroll[field] = canonical
             dict["scroll"] = scroll
+            // 已按设定项覆盖的条目: 修改某项即覆盖该项 (inherit 条目仍需 scrollMode=custom 才生效)
+            if let setting = ScrollSetting.owning(field: field),
+               (extract("scrollMode", from: dict) as? String) != ScrollAppPolicyMode.inherit.rawValue,
+               let overrides = dict["overrides"] as? [String], !overrides.isEmpty,
+               !overrides.contains(setting.rawValue) {
+                dict["overrides"] = (overrides + [setting.rawValue]).sorted()
+            }
             return
         }
         dict[keyPath] = canonical
@@ -64,6 +86,12 @@ enum CLIAppEntryEditor {
         }
         if keyPath == "includedInScrollAllowlist" {
             return (dict["includedInScrollAllowlist"] as? Bool) ?? true
+        }
+        if keyPath == "overrides" {
+            // 与 Application 解码同一规则
+            let mode = (extract("scrollMode", from: dict) as? String).flatMap(ScrollAppPolicyMode.init(rawValue:)) ?? .inherit
+            let recorded = (dict["overrides"] as? [String]).map { Set($0.compactMap(ScrollSetting.init(rawValue:))) }
+            return Application.normalizedOverrides(mode: mode, recorded: recorded).map(\.rawValue).sorted()
         }
         if keyPath == "buttonMode" {
             if let mode = dict["buttonMode"] as? String { return mode }
@@ -319,7 +347,7 @@ enum CLIAppCommands {
         let touchedScroll = validated.contains { $0.keyPath.hasPrefix("scroll.") }
         let scrollMode = CLIAppEntryEditor.extract("scrollMode", from: entry) as? String ?? ScrollAppPolicyMode.inherit.rawValue
         if touchedScroll && scrollMode != ScrollAppPolicyMode.custom.rawValue {
-            env.output.note("note: scrollMode is '\(scrollMode)' for '\(path)'; per-app scroll.* settings only take effect when scrollMode=custom (run: mos app set '\(path)' scrollMode=custom)")
+            env.output.note("note: scrollMode is '\(scrollMode)' for '\(path)'; per-app scroll.* settings only take effect for overridden settings (set 'overrides' to choose settings, or scrollMode=custom to override all)")
         }
         let touchedButtons = validated.contains { $0.keyPath == "buttons.binding" }
         let buttonMode = CLIAppEntryEditor.extract("buttonMode", from: entry) as? String ?? ButtonAppPolicyMode.inherit.rawValue

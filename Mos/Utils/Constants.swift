@@ -177,26 +177,59 @@ class OPTIONS_SCROLL_DEFAULT: Codable {
 
     init() {}
 
-    init(copying other: OPTIONS_SCROLL_DEFAULT) {
-        self.smooth = other.smooth
-        self.reverse = other.reverse
-        self.reverseVertical = other.reverseVertical
-        self.reverseHorizontal = other.reverseHorizontal
-        self.dash = other.dash
-        self.toggle = other.toggle
-        self.block = other.block
-        self.step = other.step
-        self.speed = other.speed
-        self.duration = other.duration
-        self.deadZone = other.deadZone
-        self.smoothSimTrackpad = other.smoothSimTrackpad
-        self.smoothVertical = other.smoothVertical
-        self.smoothHorizontal = other.smoothHorizontal
-        self.durationBeforeSimTrackpadLock = other.durationBeforeSimTrackpadLock
+    convenience init(copying other: OPTIONS_SCROLL_DEFAULT) {
+        self.init(values: other.values, durationBeforeSimTrackpadLock: other.durationBeforeSimTrackpadLock)
     }
 
     func clone() -> OPTIONS_SCROLL_DEFAULT {
         return OPTIONS_SCROLL_DEFAULT(copying: self)
+    }
+
+    // 从值快照构造 (designated init 内赋值不触发 didSet)
+    init(values: ScrollValues, durationBeforeSimTrackpadLock: Double? = nil) {
+        self.smooth = values.smooth
+        self.reverse = values.reverse
+        self.reverseVertical = values.reverseVertical
+        self.reverseHorizontal = values.reverseHorizontal
+        self.dash = values.dash
+        self.toggle = values.toggle
+        self.block = values.block
+        self.step = values.step
+        self.speed = values.speed
+        self.duration = values.duration
+        self.deadZone = values.deadZone
+        self.smoothSimTrackpad = values.smoothSimTrackpad
+        self.smoothVertical = values.smoothVertical
+        self.smoothHorizontal = values.smoothHorizontal
+        self.durationBeforeSimTrackpadLock = durationBeforeSimTrackpadLock
+    }
+
+    // 值快照 (滚动热路径使用, 避免引用共享)
+    var values: ScrollValues {
+        return ScrollValues(
+            smooth: smooth, reverse: reverse, reverseVertical: reverseVertical, reverseHorizontal: reverseHorizontal,
+            dash: dash, toggle: toggle, block: block,
+            step: step, speed: speed, duration: duration, deadZone: deadZone,
+            smoothSimTrackpad: smoothSimTrackpad, smoothVertical: smoothVertical, smoothHorizontal: smoothHorizontal
+        )
+    }
+
+    // 写入值快照; 只赋值变化的字段, 避免无意义的变更通知
+    func apply(_ values: ScrollValues) {
+        if smooth != values.smooth { smooth = values.smooth }
+        if reverse != values.reverse { reverse = values.reverse }
+        if reverseVertical != values.reverseVertical { reverseVertical = values.reverseVertical }
+        if reverseHorizontal != values.reverseHorizontal { reverseHorizontal = values.reverseHorizontal }
+        if dash != values.dash { dash = values.dash }
+        if toggle != values.toggle { toggle = values.toggle }
+        if block != values.block { block = values.block }
+        if step != values.step { step = values.step }
+        if speed != values.speed { speed = values.speed }
+        if duration != values.duration { duration = values.duration }
+        if deadZone != values.deadZone { deadZone = values.deadZone }
+        if smoothSimTrackpad != values.smoothSimTrackpad { smoothSimTrackpad = values.smoothSimTrackpad }
+        if smoothVertical != values.smoothVertical { smoothVertical = values.smoothVertical }
+        if smoothHorizontal != values.smoothHorizontal { smoothHorizontal = values.smoothHorizontal }
     }
 
     func restoreLegacyTrackpadDuration() {

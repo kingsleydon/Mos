@@ -273,8 +273,41 @@ enum OptionsCodec {
     /// - 单条 Application 解码失败或未来格式不兼容 → 保留到 unknownElements, 不清空其他合法应用
     /// - 单条 Application 内部含未知 ButtonBinding → 由 Application.init(from:) 保留到单应用 preservedUnknownButtonBindings
     /// - 重复 path → 按最后生效项去重, 避免运行时 / CLI / UI 命中分歧
+    /// 逐条容错解码 JSON 数组: 解码失败 (或 accept 拒绝) 的元素原样保留, 供回写时合并. 外层不是数组时返回 nil
+    static func decodeElementsWithUnknowns<T: Decodable>(
+        _ type: T.Type, from data: Data, accept: (T) -> Bool = { _ in true }
+    ) -> (elements: [T], unknowns: [Any])? {
+        guard let array = try? JSONSerialization.jsonObject(with: data) as? [Any] else { return nil }
+        var elements: [T] = []
+        var unknowns: [Any] = []
+        for element in array {
+            guard JSONSerialization.isValidJSONObject(element),
+                  let elementData = try? JSONSerialization.data(withJSONObject: element) else {
+                continue
+            }
+            if let value = try? decoder.decode(T.self, from: elementData), accept(value) {
+                elements.append(value)
+            } else {
+                unknowns.append(element)
+            }
+        }
+        return (elements, unknowns)
+    }
+
+    /// 编码已知元素并在末尾合并保留的未知元素
+    static func encodeElements<T: Encodable>(_ elements: [T], mergingUnknowns unknownElements: [Any]) throws -> Data {
+        let knownData = try encoder.encode(elements)
+        guard var merged = try JSONSerialization.jsonObject(with: knownData) as? [Any] else {
+            throw NSError(domain: "OptionsCodec", code: 2, userInfo: [
+                NSLocalizedDescriptionKey: "Failed to round-trip known elements to JSON array"
+            ])
+        }
+        merged.append(contentsOf: unknownElements)
+        return try JSONSerialization.data(withJSONObject: merged)
+    }
+
     static func decodeApplicationsWithUnknowns(from data: Data) -> DecodedApplicationsResult {
-        guard let elements = try? JSONSerialization.jsonObject(with: data) as? [Any] else {
+        guard case let (decoded, unknowns)? = decodeElementsWithUnknowns(Application.self, from: data, accept: { !$0.path.isEmpty }) else {
             NSLog("Applications data is not a JSON array, returning empty")
             return DecodedApplicationsResult(
                 applications: [],
@@ -283,20 +316,7 @@ enum OptionsCodec {
                 wasOuterArrayValid: false
             )
         }
-        var decoded: [Application] = []
-        var unknowns: [Any] = []
-        for element in elements {
-            guard JSONSerialization.isValidJSONObject(element),
-                  let elementData = try? JSONSerialization.data(withJSONObject: element) else {
-                continue
-            }
-            if let app = try? decoder.decode(Application.self, from: elementData), !app.path.isEmpty {
-                app.scroll.restoreLegacyTrackpadDuration()
-                decoded.append(app)
-            } else {
-                unknowns.append(element)
-            }
-        }
+        decoded.forEach { $0.scroll.restoreLegacyTrackpadDuration() }
         if !unknowns.isEmpty {
             NSLog("Preserved \(unknowns.count) unparseable application entry(s) for round-trip")
         }
@@ -334,13 +354,6 @@ enum OptionsCodec {
         _ applications: [Application],
         mergingUnknowns unknownElements: [Any]
     ) throws -> Data {
-        let knownData = try encoder.encode(applications)
-        guard var merged = try JSONSerialization.jsonObject(with: knownData) as? [Any] else {
-            throw NSError(domain: "OptionsCodec", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "Failed to round-trip known applications to JSON array"
-            ])
-        }
-        merged.append(contentsOf: unknownElements)
-        return try JSONSerialization.data(withJSONObject: merged)
+        return try encodeElements(applications, mergingUnknowns: unknownElements)
     }
 }

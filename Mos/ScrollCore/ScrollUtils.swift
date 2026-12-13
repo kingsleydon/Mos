@@ -169,7 +169,6 @@ class ScrollUtils {
     private var lastSourcePID: pid_t = 0
     private var lastSourceIsRemoteControl: Bool = false
 
-    /// 检测事件来源是否为远程桌面应用
     // 从 Devices 中取回产生该事件的设备的例外设置; 未配置任何设备时跳过识别 (此时设备白名单下也不会命中)
     func getTargetDevice(from event: CGEvent) -> ScrollDevice? {
         let devices = Options.shared.device.devices
@@ -178,6 +177,7 @@ class ScrollUtils {
         return devices.get(by: info.identity)
     }
 
+    /// 检测事件来源是否为远程桌面应用
     func isFromRemoteApplication(_ event: CGEvent) -> Bool {
         let sourcePID = pid_t(event.getIntegerValueField(.eventSourceUnixProcessID))
         if sourcePID == 0 { return false }
@@ -216,43 +216,14 @@ class ScrollUtils {
 
     // MARK: - 滚动参数: 热键
     // 返回 ScrollHotkey? 供 ScrollCore 使用
+    // 应用按设定项覆盖热键 (热键不随设备区分); 应用停用时无热键
     func optionsDashKey(application: Application?) -> ScrollHotkey? {
-        guard let targetApplication = application else {
-            return Options.shared.scroll.dash
-        }
-        switch targetApplication.scrollMode {
-        case .inherit:
-            return Options.shared.scroll.dash
-        case .custom:
-            return targetApplication.scroll.dash
-        case .disabled:
-            return nil
-        }
+        return application.map { $0.scrollHotkey(.dash) } ?? Options.shared.scroll.dash
     }
     func optionsToggleKey(application: Application?) -> ScrollHotkey? {
-        guard let targetApplication = application else {
-            return Options.shared.scroll.toggle
-        }
-        switch targetApplication.scrollMode {
-        case .inherit:
-            return Options.shared.scroll.toggle
-        case .custom:
-            return targetApplication.scroll.toggle
-        case .disabled:
-            return nil
-        }
+        return application.map { $0.scrollHotkey(.toggle) } ?? Options.shared.scroll.toggle
     }
     func optionsBlockKey(application: Application?) -> ScrollHotkey? {
-        guard let targetApplication = application else {
-            return Options.shared.scroll.block
-        }
-        switch targetApplication.scrollMode {
-        case .inherit:
-            return Options.shared.scroll.block
-        case .custom:
-            return targetApplication.scroll.block
-        case .disabled:
-            return nil
-        }
+        return application.map { $0.scrollHotkey(.block) } ?? Options.shared.scroll.block
     }
 }

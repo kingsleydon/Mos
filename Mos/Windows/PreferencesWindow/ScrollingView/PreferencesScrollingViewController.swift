@@ -10,9 +10,25 @@ import Cocoa
 
 class PreferencesScrollingViewController: NSViewController, ScrollOptionsContextProviding {
 
-    // Target application
-    // - Using when the VC is inside the Application Setting Popup
-    var currentTargetApplication: Application?
+    // Target application / device
+    // - Using when the VC is inside the Application / Device Setting Popup
+    var currentTargetApplication: Application? {
+        didSet { targetDidChange() }
+    }
+    var currentTargetDevice: ScrollDevice? {
+        didSet { targetDidChange() }
+    }
+    // 设定变更回调 (供外层容器同步继承状态)
+    var onOptionsChanged: (() -> Void)?
+    // UI Elements: 行标题
+    @IBOutlet weak var smoothLabel: NSTextField?
+    @IBOutlet weak var reverseLabel: NSTextField?
+    @IBOutlet weak var dashLabel: NSTextField?
+    @IBOutlet weak var toggleLabel: NSTextField?
+    @IBOutlet weak var blockLabel: NSTextField?
+    @IBOutlet weak var stepLabel: NSTextField?
+    @IBOutlet weak var speedLabel: NSTextField?
+    @IBOutlet weak var durationLabel: NSTextField?
     // UI Elements
     @IBOutlet weak var scrollSmoothCheckBox: NSButton!
     @IBOutlet weak var scrollReverseCheckBox: NSButton!
@@ -38,6 +54,8 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
     // KeyRecorder for custom hotkey recording
     private let keyRecorder = KeyRecorder()
     private weak var currentRecordingPopup: NSButton?
+    // 覆盖层上下文: 每行的 "恢复为全局设定" 按钮
+    private var inheritButtons: [ScrollSetting: (button: NSButton, offset: NSLayoutConstraint)] = [:]
 
     override func viewDidLoad() {
         // 禁止自动 Focus
@@ -49,6 +67,8 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
         resetButtonHeightConstraint?.isActive = true
         // 设置 KeyRecorder 代理
         keyRecorder.delegate = self
+        // 覆盖层上下文: 按设定项继承, 重置为全局设定
+        setupProfileControls()
         // 读取设置
         syncViewWithOptions()
         // 外部通道 (CLI) 修改设置后刷新面板
@@ -66,11 +86,13 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
         super.prepare(for: segue, sender: sender)
         if let smoothPopover = segue.destinationController as? ScrollSmoothDetailSettingsPopoverViewController {
             smoothPopover.currentTargetApplication = currentTargetApplication
+            smoothPopover.currentTargetDevice = currentTargetDevice
             smoothPopover.onOptionsChanged = { [weak self] in
                 self?.syncViewWithOptions()
             }
         } else if let reversePopover = segue.destinationController as? ScrollReverseDetailSettingsPopoverViewController {
             reversePopover.currentTargetApplication = currentTargetApplication
+            reversePopover.currentTargetDevice = currentTargetDevice
             reversePopover.onOptionsChanged = { [weak self] in
                 self?.syncViewWithOptions()
             }
@@ -79,13 +101,13 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
     
     // 平滑
     @IBAction func scrollSmoothClick(_ sender: NSButton) {
-        getTargetApplicationScrollOptions().smooth = sender.state.rawValue != 0
+        updateScrollOptions([.smooth]) { $0.smooth = sender.state.rawValue != 0 }
         syncViewWithOptions()
     }
 
     // 翻转
     @IBAction func scrollReverseClick(_ sender: NSButton) {
-        getTargetApplicationScrollOptions().reverse = sender.state.rawValue != 0
+        updateScrollOptions([.reverse]) { $0.reverse = sender.state.rawValue != 0 }
         syncViewWithOptions()
     }
     
@@ -96,7 +118,7 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
     }
     // 加速键 - 清除绑定
     @IBAction func dashKeyDelButtonClick(_ sender: NSButton) {
-        getTargetApplicationScrollOptions().dash = nil
+        updateScrollOptions([.dash]) { $0.dash = nil }
         syncViewWithOptions()
     }
     // 转换键 - 点击触发录制
@@ -106,7 +128,7 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
     }
     // 转换键 - 清除绑定
     @IBAction func toggleKeyDelButtonClick(_ sender: NSButton) {
-        getTargetApplicationScrollOptions().toggle = nil
+        updateScrollOptions([.toggle]) { $0.toggle = nil }
         syncViewWithOptions()
     }
     // 禁用键 - 点击触发录制
@@ -116,7 +138,7 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
     }
     // 禁用键 - 清除绑定
     @IBAction func disableKeyDelButtonClick(_ sender: NSButton) {
-        getTargetApplicationScrollOptions().block = nil
+        updateScrollOptions([.block]) { $0.block = nil }
         syncViewWithOptions()
     }
     
@@ -131,7 +153,7 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
         setScrollStep(value: sender.doubleValue)
     }
     func setScrollStep(value: Double) {
-        getTargetApplicationScrollOptions().step = value
+        updateScrollOptions([.step]) { $0.step = value }
         syncViewWithOptions()
     }
     
@@ -146,7 +168,7 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
         setScrollSpeed(value: sender.doubleValue)
     }
     func setScrollSpeed(value: Double) {
-        getTargetApplicationScrollOptions().speed = value
+        updateScrollOptions([.speed]) { $0.speed = value }
         syncViewWithOptions()
     }
     
@@ -161,15 +183,15 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
         setScrollDuration(value: sender.doubleValue)
     }
     func setScrollDuration(value: Double) {
-        let scrollOptions = getTargetApplicationScrollOptions()
-        scrollOptions.duration = value
+        updateScrollOptions([.duration]) { $0.duration = value }
         syncViewWithOptions()
     }
     
     // 重置
     @IBAction func resetToDefaultClick(_ sender: NSButton) {
-        if let target = currentTargetApplication {
-            target.scroll = OPTIONS_SCROLL_DEFAULT()
+        // 覆盖层上下文: 恢复为全局设定 (取消全部覆盖, 包括与全局恰好一致的)
+        if let profile = currentScrollProfile {
+            profile.inherit(profile.supportedSettings)
         } else {
             Options.shared.scroll = OPTIONS_SCROLL_DEFAULT()
         }
@@ -184,53 +206,55 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
 extension PreferencesScrollingViewController {
     // 同步界面与设置
     func syncViewWithOptions() {
-        // 是否继承配置
-        let isNotInherit = !isTargetApplicationInheritOptions()
-        // 滚动配置
+        // 滚动配置 (覆盖层上下文中为合并后的生效值)
         let scroll = getTargetApplicationScrollOptions()
         // 平滑
         scrollSmoothCheckBox.state = NSControl.StateValue(rawValue: scroll.smooth ? 1 : 0)
-        scrollSmoothCheckBox.isEnabled = isNotInherit
+        scrollSmoothCheckBox.isEnabled = isSettingEditable(.smooth)
         // 翻转
         scrollReverseCheckBox.state = NSControl.StateValue(rawValue: scroll.reverse ? 1 : 0)
-        scrollReverseCheckBox.isEnabled = isNotInherit
+        scrollReverseCheckBox.isEnabled = isSettingEditable(.reverse)
         // 加速键
-        updateHotkeyButton(dashKeyBindButton, delButton: dashKeyDelButton, hotkey: scroll.dash, enabled: isNotInherit)
+        updateHotkeyButton(dashKeyBindButton, delButton: dashKeyDelButton, hotkey: scroll.dash, enabled: isSettingEditable(.dash))
         // 转换键
-        updateHotkeyButton(toggleKeyBindButton, delButton: toggleKeyDelButton, hotkey: scroll.toggle, enabled: isNotInherit)
+        updateHotkeyButton(toggleKeyBindButton, delButton: toggleKeyDelButton, hotkey: scroll.toggle, enabled: isSettingEditable(.toggle))
         // 禁用键
-        updateHotkeyButton(disableKeyBindButton, delButton: disableKeyDelButton, hotkey: scroll.block, enabled: isNotInherit)
+        updateHotkeyButton(disableKeyBindButton, delButton: disableKeyDelButton, hotkey: scroll.block, enabled: isSettingEditable(.block))
         // 步长
         let step = scroll.step
+        let isStepEditable = isSettingEditable(.step)
         scrollStepSlider.doubleValue = step
-        scrollStepSlider.isEnabled = isNotInherit
+        scrollStepSlider.isEnabled = isStepEditable
         scrollStepStepper.doubleValue = step
-        scrollStepStepper.isEnabled = isNotInherit
+        scrollStepStepper.isEnabled = isStepEditable
         scrollStepInput.stringValue = String(format: "%.2f", step)
-        scrollStepInput.isEnabled = isNotInherit
+        scrollStepInput.isEnabled = isStepEditable
         // 速度
         let speed = scroll.speed
+        let isSpeedEditable = isSettingEditable(.speed)
         scrollSpeedSlider.doubleValue = speed
-        scrollSpeedSlider.isEnabled = isNotInherit
+        scrollSpeedSlider.isEnabled = isSpeedEditable
         scrollSpeedStepper.doubleValue = speed
-        scrollSpeedStepper.isEnabled = isNotInherit
+        scrollSpeedStepper.isEnabled = isSpeedEditable
         scrollSpeedInput.stringValue = String(format: "%.2f", speed)
-        scrollSpeedInput.isEnabled = isNotInherit
+        scrollSpeedInput.isEnabled = isSpeedEditable
         // 过渡
+        let isDurationEditable = isSettingEditable(.duration)
         scrollDurationSlider.doubleValue = scroll.duration
-        scrollDurationSlider.isEnabled = isNotInherit
+        scrollDurationSlider.isEnabled = isDurationEditable
         scrollDurationStepper.doubleValue = scroll.duration
-        scrollDurationStepper.isEnabled = isNotInherit
+        scrollDurationStepper.isEnabled = isDurationEditable
         scrollDurationInput.stringValue = String(format: "%.2f", scroll.duration)
-        scrollDurationInput.isEnabled = isNotInherit
+        scrollDurationInput.isEnabled = isDurationEditable
+        // 继承状态
+        updateInheritIndicators()
         // 更新重置按钮状态
         updateResetButtonState()
+        onOptionsChanged?()
     }
     // 更新重置按钮状态与显示
     func updateResetButtonState() {
-        let isNotInherit = !isTargetApplicationInheritOptions()
-        let scroll = getTargetApplicationScrollOptions()
-        let shouldShowResetButton = isNotInherit && scroll != DefaultConfigForCompare
+        let shouldShowResetButton = currentScrollProfile == nil ? differsFromDefaults() : differsFromGlobal()
         // 动画过渡
         NSAnimationContext.runAnimationGroup({ context in
             context.duration = ANIMATION.duration
@@ -333,14 +357,118 @@ extension PreferencesScrollingViewController: KeyRecorderDelegate {
         let hotkey = ScrollHotkey(from: event)
 
         if popup === dashKeyBindButton {
-            getTargetApplicationScrollOptions().dash = hotkey
+            updateScrollOptions([.dash]) { $0.dash = hotkey }
         } else if popup === toggleKeyBindButton {
-            getTargetApplicationScrollOptions().toggle = hotkey
+            updateScrollOptions([.toggle]) { $0.toggle = hotkey }
         } else if popup === disableKeyBindButton {
-            getTargetApplicationScrollOptions().block = hotkey
+            updateScrollOptions([.block]) { $0.block = hotkey }
         }
 
         currentRecordingPopup = nil
         syncViewWithOptions()
+    }
+}
+
+// MARK: - 按设定项继承
+extension PreferencesScrollingViewController {
+
+    private var settingLabels: [(ScrollSetting, NSTextField?)] {
+        return [
+            (.smooth, smoothLabel),
+            (.reverse, reverseLabel),
+            (.dash, dashLabel),
+            (.toggle, toggleLabel),
+            (.block, blockLabel),
+            (.step, stepLabel),
+            (.speed, speedLabel),
+            (.duration, durationLabel),
+        ]
+    }
+
+    /// 目标可能在视图加载后才设置 (容器的 embed segue), 此时补做覆盖层初始化
+    private func targetDidChange() {
+        guard isViewLoaded else { return }
+        setupProfileControls()
+        syncViewWithOptions()
+    }
+
+    private func setupProfileControls() {
+        guard currentScrollProfile != nil else { return }
+        resetToDefaultsButton.title = NSLocalizedString("resetToGlobalSettings", comment: "Button that removes every override of an app or device so it follows the global settings")
+        setupInheritButtons()
+    }
+
+    /// 覆盖层上下文中, 在每行标题文字左侧放置 "恢复为全局设定" 按钮 (仅已覆盖时可见)
+    private func setupInheritButtons() {
+        guard inheritButtons.isEmpty else { return }
+        for (setting, label) in settingLabels {
+            guard let label = label, let index = ScrollSetting.allCases.firstIndex(of: setting) else { continue }
+            let button = NSButton(title: "", target: self, action: #selector(inheritSettingClick(_:)))
+            button.tag = index
+            button.isBordered = false
+            button.imagePosition = .imageOnly
+            button.image = PreferencesScrollingViewController.inheritButtonImage()
+            button.toolTip = NSLocalizedString("scrollSettingUseGlobalTooltip", comment: "Tooltip of the button that makes an overridden scroll setting follow the global settings again")
+            if #available(macOS 10.14, *) {
+                button.contentTintColor = NSColor.controlAccentColor
+            }
+            button.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(button)
+            let offset = button.trailingAnchor.constraint(equalTo: label.trailingAnchor)
+            NSLayoutConstraint.activate([
+                offset,
+                button.centerYAnchor.constraint(equalTo: label.centerYAnchor),
+                button.widthAnchor.constraint(equalToConstant: 12),
+                button.heightAnchor.constraint(equalToConstant: 12),
+            ])
+            inheritButtons[setting] = (button, offset)
+        }
+    }
+
+    private static func inheritButtonImage() -> NSImage? {
+        if #available(macOS 11.0, *) {
+            let image = NSImage(systemSymbolName: "arrow.uturn.backward.circle.fill", accessibilityDescription: nil)
+            return image?.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 10, weight: .regular))
+        }
+        let image = NSImage(named: NSImage.refreshTemplateName)
+        image?.size = NSSize(width: 10, height: 10)
+        return image
+    }
+
+    @objc private func inheritSettingClick(_ sender: NSButton) {
+        guard ScrollSetting.allCases.indices.contains(sender.tag) else { return }
+        currentScrollProfile?.inherit([ScrollSetting.allCases[sender.tag]])
+        syncViewWithOptions()
+    }
+
+    /// 与全局不同的行: 标题使用主文字色, 并显示恢复按钮
+    private func updateInheritIndicators() {
+        guard let profile = currentScrollProfile else { return }
+        let differing = profile.differingSettings()
+        for (setting, label) in settingLabels {
+            guard let label = label else { continue }
+            let isOverridden = differing.contains(setting)
+            label.textColor = isOverridden ? NSColor.labelColor : NSColor.secondaryLabelColor
+            if !isSettingEditable(setting) {
+                label.toolTip = NSLocalizedString("scrollSettingNotPerDeviceTooltip", comment: "Tooltip on scroll settings that cannot be overridden per device")
+            } else {
+                label.toolTip = isOverridden ? nil : NSLocalizedString("scrollSettingInheritedTooltip", comment: "Tooltip on scroll settings that currently follow the global settings")
+            }
+            guard case let (button, offset)? = inheritButtons[setting] else { continue }
+            button.isHidden = !isOverridden
+            // 标题右对齐, 按钮紧贴文字左侧
+            let textWidth = ceil(label.attributedStringValue.size().width)
+            offset.constant = -(textWidth + 6)
+        }
+    }
+
+    /// 全局配置是否与默认配置不同
+    private func differsFromDefaults() -> Bool {
+        return Options.shared.scroll != DefaultConfigForCompare
+    }
+
+    /// 覆盖层是否有与全局不同的设定项
+    private func differsFromGlobal() -> Bool {
+        return !(currentScrollProfile?.differingSettings().isEmpty ?? true)
     }
 }

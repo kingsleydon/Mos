@@ -8,7 +8,7 @@
 
 import Cocoa
 
-class Application: Codable, Equatable {
+class Application: Codable, Equatable, ScrollProfile {
 
     // 持久化元版本 (不在 CLI 交互设置范围内)
     var schemaVersion: Int = OptionsSchemaVersion.current
@@ -23,8 +23,36 @@ class Application: Codable, Equatable {
     }
 
     // 滚动域 (与按键域完全独立)
+    // scrollMode 与 overrides 保持一致: 未停用时, 无覆盖项即 inherit, 有覆盖项即 custom;
+    // 停用 (disabled) 时保留 overrides 作为草稿, 恢复后继续生效
     var scrollMode: ScrollAppPolicyMode = .inherit {
-        didSet { Options.shared.markChanged(.application) }
+        didSet {
+            Options.shared.markChanged(.application)
+            syncOverridesWithScrollMode()
+        }
+    }
+    /// 已覆盖的滚动设定项; 未覆盖的设定项沿用全局配置
+    var overrides: Set<ScrollSetting> = [] {
+        didSet {
+            Options.shared.markChanged(.application)
+            syncScrollModeWithOverrides()
+        }
+    }
+    var supportedSettings: Set<ScrollSetting> {
+        return Set(ScrollSetting.allCases)
+    }
+    var activeOverrides: Set<ScrollSetting> {
+        return scrollMode == .disabled ? [] : overrides
+    }
+
+    /// 由整体模式与记录的覆盖项得出覆盖集 (init / 解码 / CLI 共用):
+    /// inherit 无覆盖; custom 未记录覆盖项 (上游/旧版整体自定义) 即覆盖全部; disabled 保留草稿
+    static func normalizedOverrides(mode: ScrollAppPolicyMode, recorded: Set<ScrollSetting>?) -> Set<ScrollSetting> {
+        switch mode {
+        case .inherit: return []
+        case .custom: return (recorded?.isEmpty ?? true) ? Set(ScrollSetting.allCases) : recorded!
+        case .disabled: return recorded ?? []
+        }
     }
     /// 仅在开启滚动白名单 (Options.shared.application.allowlist == true) 时生效:
     /// 决定该应用是否命中滚动白名单, 防止新增纯按键应用条目误开启滚动处理.
@@ -60,6 +88,7 @@ class Application: Codable, Equatable {
         case displayName
         case inherit
         case scrollMode
+        case overrides
         case includedInScrollAllowlist
         case scroll
         case buttonMode
@@ -82,6 +111,8 @@ class Application: Codable, Equatable {
         self.path = path
         self.bundleIdentifier = bundleIdentifier
         self.scrollMode = scrollMode
+        // designated init 内赋值不触发 didSet: 整体自定义 = 覆盖全部设定项
+        self.overrides = Application.normalizedOverrides(mode: scrollMode, recorded: nil)
         self.includedInScrollAllowlist = includedInScrollAllowlist
         self.scroll = scroll?.clone() ?? OPTIONS_SCROLL_DEFAULT()
         self.buttonMode = buttonMode
@@ -111,6 +142,10 @@ class Application: Codable, Equatable {
         }
         includedInScrollAllowlist = try container.decodeIfPresent(Bool.self, forKey: .includedInScrollAllowlist) ?? true
         scroll = try container.decodeIfPresent(OPTIONS_SCROLL_DEFAULT.self, forKey: .scroll) ?? OPTIONS_SCROLL_DEFAULT()
+        // 覆盖项: 新版按设定项记录; 旧版/上游只有整体模式
+        let recordedOverrides = (try container.decodeIfPresent([String].self, forKey: .overrides))
+            .map { Set($0.compactMap { ScrollSetting(rawValue: $0) }) }
+        overrides = Application.normalizedOverrides(mode: scrollMode, recorded: recordedOverrides)
 
         // 按键域: 使用 RawJSONValue 逐条容错解码 buttons.binding, 防止单条未知/损坏绑定导致整应用或整表清空
         let explicitButtonMode = try container.decodeIfPresent(ButtonAppPolicyMode.self, forKey: .buttonMode)
@@ -161,8 +196,11 @@ class Application: Codable, Equatable {
         // 同步镜像写出旧键 inherit, 便于降级回旧版 Mos 时仍能保留原有滚动例外语义
         try container.encode(scrollMode == .inherit, forKey: .inherit)
         try container.encode(scrollMode, forKey: .scrollMode)
+        try container.encode(overrides.map { $0.rawValue }.sorted(), forKey: .overrides)
         try container.encode(includedInScrollAllowlist, forKey: .includedInScrollAllowlist)
-        try container.encode(scroll, forKey: .scroll)
+        // 未覆盖的设定项写入当前全局值: 只认整体模式的旧版/上游 Mos 读取 custom 条目时仍得到正确的生效配置.
+        // 本版本读取时, 未覆盖字段的本地值不参与解析, 开始覆盖时也会重新从生效值物化
+        try container.encode(persistedScroll(), forKey: .scroll)
         try container.encode(buttonMode, forKey: .buttonMode)
 
         // 按原索引合并未知按钮绑定写回
@@ -209,46 +247,44 @@ extension Application {
         return scrollMode != .disabled
     }
 
-    func getStep() -> Double {
-        return scrollMode == .custom ? scroll.step : Options.shared.scroll.step
-    }
-    func getSpeed() -> Double {
-        return scrollMode == .custom ? scroll.speed : Options.shared.scroll.speed
-    }
-    func getDuration() -> Double {
-        return scrollMode == .custom ? scroll.durationTransition : Options.shared.scroll.durationTransition
+    /// 本应用的生效滚动配置 (全局 + 本应用覆盖项; 不含停用判断与例外设备)
+    func resolvedScrollValues() -> ScrollValues {
+        return ScrollPolicyResolver.resolve(application: self, device: nil)
     }
 
-    // scrollMode == .inherit 时 resolvedScrollOptions() 为全局配置;
-    // scrollMode == .custom 时完全使用应用自身配置, 不再受全局开关联动 (见 #1011);
-    // scrollMode == .disabled 时全部返回 false (原生滚动透传).
-    func isSmooth(_ block: Bool) -> Bool {
-        if block || scrollMode == .disabled { return false }
-        return resolvedScrollOptions().smooth
+    /// 停用时为 nil (原生滚动透传)
+    private var activeScrollValues: ScrollValues? {
+        return scrollMode == .disabled ? nil : resolvedScrollValues()
     }
-    func isReverse() -> Bool {
-        if scrollMode == .disabled { return false }
-        return resolvedScrollOptions().reverse
+
+    func getStep() -> Double {
+        return resolvedScrollValues().step
     }
-    func isReverseVertical() -> Bool {
-        if scrollMode == .disabled { return false }
-        let target = resolvedScrollOptions()
-        return target.reverse && target.reverseVertical
+    func getSpeed() -> Double {
+        return resolvedScrollValues().speed
     }
-    func isReverseHorizontal() -> Bool {
-        if scrollMode == .disabled { return false }
-        let target = resolvedScrollOptions()
-        return target.reverse && target.reverseHorizontal
+    func getDuration() -> Double {
+        return resolvedScrollValues().durationTransition
     }
-    func isSmoothVertical(_ block: Bool) -> Bool {
-        if block || scrollMode == .disabled { return false }
-        let target = resolvedScrollOptions()
-        return target.smooth && target.smoothVertical
-    }
-    func isSmoothHorizontal(_ block: Bool) -> Bool {
-        if block || scrollMode == .disabled { return false }
-        let target = resolvedScrollOptions()
-        return target.smooth && target.smoothHorizontal
+
+    // 覆盖项的值完全来自应用自身配置, 不受全局开关联动 (见 #1011); 未覆盖的设定项跟随全局
+    func isSmooth(_ block: Bool) -> Bool { return activeScrollValues?.isSmooth(block) ?? false }
+    func isReverse() -> Bool { return activeScrollValues?.reverse ?? false }
+    func isReverseVertical() -> Bool { return activeScrollValues?.isReverseVertical ?? false }
+    func isReverseHorizontal() -> Bool { return activeScrollValues?.isReverseHorizontal ?? false }
+    func isSmoothVertical(_ block: Bool) -> Bool { return activeScrollValues?.isSmoothVertical(block) ?? false }
+    func isSmoothHorizontal(_ block: Bool) -> Bool { return activeScrollValues?.isSmoothHorizontal(block) ?? false }
+
+    /// 滚动热键: 覆盖时取应用自身配置, 否则跟随全局; 停用时无热键
+    func scrollHotkey(_ setting: ScrollSetting) -> ScrollHotkey? {
+        if scrollMode == .disabled { return nil }
+        let source = isOverridden(setting) ? scroll : Options.shared.scroll
+        switch setting {
+        case .dash: return source.dash
+        case .toggle: return source.toggle
+        case .block: return source.block
+        default: return nil
+        }
     }
 
     // MARK: - 按键域解析
@@ -266,7 +302,33 @@ extension Application {
 }
 
 private extension Application {
-    func resolvedScrollOptions() -> OPTIONS_SCROLL_DEFAULT {
-        return scrollMode == .custom ? scroll : Options.shared.scroll
+    /// scrollMode 被直接设置 (旧版 inherit 开关 / CLI / 迁移) 时同步覆盖项.
+    /// 与 syncScrollModeWithOverrides 互相触发至多一跳即收敛, 无需重入标记
+    func syncOverridesWithScrollMode() {
+        switch scrollMode {
+        case .inherit:
+            if !overrides.isEmpty { overrides = [] }
+        case .custom:
+            // 整体切换为自定义 = 覆盖全部设定项 (与上游 Copy-on-Fork 语义一致)
+            if overrides.isEmpty { overrides = supportedSettings }
+        case .disabled:
+            break
+        }
+    }
+
+    /// 覆盖项变化时同步 scrollMode (停用状态不受影响)
+    func syncScrollModeWithOverrides() {
+        guard scrollMode != .disabled else { return }
+        let mode: ScrollAppPolicyMode = overrides.isEmpty ? .inherit : .custom
+        if scrollMode != mode { scrollMode = mode }
+    }
+
+    /// 持久化快照: custom 时未覆盖的设定项取当前全局值 (只认整体模式的读取方只在 custom 时读取 scroll);
+    /// inherit / disabled 原样保留草稿
+    func persistedScroll() -> OPTIONS_SCROLL_DEFAULT {
+        guard scrollMode == .custom else { return scroll }
+        var values = Options.shared.scroll.values
+        ScrollPolicyResolver.merge(self, into: &values)
+        return OPTIONS_SCROLL_DEFAULT(values: values, durationBeforeSimTrackpadLock: scroll.durationBeforeSimTrackpadLock)
     }
 }

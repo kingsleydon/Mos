@@ -265,6 +265,26 @@
       "scope" : "perApp"
     },
     {
+      "allowedValues" : [
+        "smooth",
+        "reverse",
+        "dash",
+        "toggle",
+        "block",
+        "step",
+        "speed",
+        "duration"
+      ],
+      "default" : [
+
+      ],
+      "help" : "Scroll settings this app overrides (others follow the global settings), e.g. [\"speed\",\"step\"]; [] inherits everything. Values come from scroll.*; setting a scroll.* field of an app that already overrides some settings adds that setting",
+      "keyPath" : "overrides",
+      "kind" : "scrollSettings",
+      "nullable" : false,
+      "scope" : "perApp"
+    },
+    {
       "default" : true,
       "help" : "Include this application in scroll allowlist matching when application.allowlist is true",
       "keyPath" : "includedInScrollAllowlist",

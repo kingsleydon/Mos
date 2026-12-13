@@ -22,6 +22,7 @@ class ScrollSmoothDetailSettingsPopoverViewController: AdaptivePopover, ScrollOp
     }()
 
     var currentTargetApplication: Application?
+    var currentTargetDevice: ScrollDevice?
     var onOptionsChanged: (() -> Void)?
 
     private var usesIPhoneMirroringAdapter: Bool {
@@ -61,13 +62,13 @@ class ScrollSmoothDetailSettingsPopoverViewController: AdaptivePopover, ScrollOp
     }
 
     @IBAction func verticalSmoothToggle(_ sender: NSButton) {
-        getTargetApplicationScrollOptions().smoothVertical = sender.state == .on
+        updateScrollOptions([.smooth]) { $0.smoothVertical = sender.state == .on }
         syncViewWithOptions()
         onOptionsChanged?()
     }
 
     @IBAction func horizontalSmoothToggle(_ sender: NSButton) {
-        getTargetApplicationScrollOptions().smoothHorizontal = sender.state == .on
+        updateScrollOptions([.smooth]) { $0.smoothHorizontal = sender.state == .on }
         syncViewWithOptions()
         onOptionsChanged?()
     }
@@ -77,8 +78,7 @@ class ScrollSmoothDetailSettingsPopoverViewController: AdaptivePopover, ScrollOp
             syncViewWithOptions()
             return
         }
-        let scrollOptions = getTargetApplicationScrollOptions()
-        scrollOptions.smoothSimTrackpad = sender.state == .on
+        updateScrollOptions([.smooth]) { $0.smoothSimTrackpad = sender.state == .on }
         syncViewWithOptions()
         onOptionsChanged?()
     }
@@ -129,7 +129,7 @@ class ScrollSmoothDetailSettingsPopoverViewController: AdaptivePopover, ScrollOp
 
     private func syncNormalizationOption() {
         guard let footer = detailsFooter, let bottom = footerBottomConstraint else { return }
-        if currentTargetApplication != nil {
+        if currentScrollProfile != nil {
             if normalizationView.superview != nil {
                 normalizationView.removeFromSuperview()
                 bottom.isActive = true

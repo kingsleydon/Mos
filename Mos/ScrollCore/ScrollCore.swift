@@ -296,6 +296,11 @@ class ScrollCore: ScrollActionPort {
         return Unmanaged.passUnretained(event)
     }
     
+    /// 覆盖层是否单独开启了模拟触控板 (停用的层不计)
+    private static func overridesSimTrackpad(_ profile: ScrollProfile) -> Bool {
+        return profile.activeOverrides.contains(.smooth) && profile.scroll.smooth && profile.scroll.smoothSimTrackpad
+    }
+
     private func syncTrackpadIdentity() {
         guard #available(macOS 15.0, *) else { return }
         let options = Options.shared
@@ -303,12 +308,9 @@ class ScrollCore: ScrollActionPort {
         let shouldRetain = isActive && (
             (options.scroll.smooth && options.scroll.smoothSimTrackpad)
             || (0..<applications.count).contains { index in
-                guard let app = applications.get(by: index), app.scrollMode == .custom else { return false }
-                return app.scroll.smooth && app.scroll.smoothSimTrackpad
+                applications.get(by: index).map(ScrollCore.overridesSimTrackpad) ?? false
             }
-            || options.device.devices.allElements.contains { device in
-                !device.disabled && device.isOverridden(.smooth) && device.scroll.smooth && device.scroll.smoothSimTrackpad
-            }
+            || options.device.devices.allElements.contains(where: ScrollCore.overridesSimTrackpad)
         )
         guard shouldRetain != retainsTrackpadIdentity else { return }
         retainsTrackpadIdentity = shouldRetain
@@ -560,16 +562,16 @@ class ScrollCore: ScrollActionPort {
         record(global.block)
         let apps = Options.shared.application.applications
         for index in 0..<apps.count {
-            guard let app = apps.get(by: index), app.scrollMode == .custom else { continue }
-            let appScroll = app.scroll
-            record(appScroll.dash)
-            record(appScroll.toggle)
-            record(appScroll.block)
+            apps.get(by: index)?.overriddenHotkeys.forEach(record)
         }
         nonModifierHotkeyCacheDirty = false
     }
 
     private func hasConfiguredNonModifierHotkey(type: EventType, code: UInt16) -> Bool {
+        let matches: (ScrollHotkey?) -> Bool = { hotkey in
+            guard let hotkey = hotkey, !hotkey.isModifierKey else { return false }
+            return hotkey.type == type && hotkey.code == code
+        }
         // When Options observer is active (production after enable()), use O(1) cached sets so
         // normal typing keyDown events never scan exception lists.
         if optionsObserverInstalled {
@@ -580,38 +582,17 @@ class ScrollCore: ScrollActionPort {
                 ? cachedNonModifierKeyHotkeys.contains(code)
                 : cachedNonModifierMouseHotkeys.contains(code)
             if cachedMatch { return true }
-            if let currentApp = application, currentApp.scrollMode == .custom {
-                let s = currentApp.scroll
-                let match: (ScrollHotkey?) -> Bool = { h in
-                    guard let h = h, !h.isModifierKey else { return false }
-                    return h.type == type && h.code == code
-                }
-                return match(s.dash) || match(s.toggle) || match(s.block)
-            }
-            return false
+            return application?.overriddenHotkeys.contains(where: matches) ?? false
         }
 
-        let matches: (ScrollHotkey?) -> Bool = { hotkey in
-            guard let hotkey = hotkey, !hotkey.isModifierKey else { return false }
-            return hotkey.type == type && hotkey.code == code
-        }
         let global = Options.shared.scroll
-        if matches(global.dash) || matches(global.toggle) || matches(global.block) {
+        if matches(global.dash) || matches(global.toggle) || matches(global.block)
+            || application?.overriddenHotkeys.contains(where: matches) == true {
             return true
         }
-        if let currentApp = application, currentApp.scrollMode == .custom {
-            let appScroll = currentApp.scroll
-            if matches(appScroll.dash) || matches(appScroll.toggle) || matches(appScroll.block) {
-                return true
-            }
-        }
         let apps = Options.shared.application.applications
-        for index in 0..<apps.count {
-            guard let app = apps.get(by: index), app.scrollMode == .custom else { continue }
-            let appScroll = app.scroll
-            if matches(appScroll.dash) || matches(appScroll.toggle) || matches(appScroll.block) {
-                return true
-            }
+        for index in 0..<apps.count where apps.get(by: index)?.overriddenHotkeys.contains(where: matches) == true {
+            return true
         }
         return false
     }

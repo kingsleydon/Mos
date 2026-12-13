@@ -11,9 +11,14 @@ struct PointingDeviceInfo: Equatable {
     let vendorID: UInt16
     let productID: UInt16
     let name: String
+    // 预先计算 (滚动热路径按它查找设备配置, 避免逐事件格式化字符串)
+    let identity: String
 
-    var identity: String {
-        return ScrollDevice.identity(vendorID: vendorID, productID: productID)
+    init(vendorID: UInt16, productID: UInt16, name: String) {
+        self.vendorID = vendorID
+        self.productID = productID
+        self.name = name
+        self.identity = ScrollDevice.identity(vendorID: vendorID, productID: productID)
     }
 }
 
@@ -32,8 +37,11 @@ class PointingDeviceRegistry {
 
     // senderID → 设备信息 (nil 表示查询过但无法识别). 事件 tap 运行在主线程, 无需加锁
     private var senderCache: [UInt64: PointingDeviceInfo?] = [:]
-    // 最近一次识别到的滚动设备, 供设置界面优先展示
-    private(set) var lastScrollDevice: PointingDeviceInfo?
+    // 最近一次识别到的滚动设备, 供设置界面优先展示 (热路径只记 senderID)
+    private var lastSenderID: UInt64?
+    var lastScrollDevice: PointingDeviceInfo? {
+        return lastSenderID.flatMap { senderCache[$0] ?? nil }
+    }
 
     private static func lookup<T>(_ symbol: String) -> T? {
         // RTLD_DEFAULT
@@ -69,8 +77,8 @@ extension PointingDeviceRegistry {
             info = PointingDeviceRegistry.deviceInfo(forRegistryEntryID: senderID)
             senderCache[senderID] = info
         }
-        if let info = info {
-            lastScrollDevice = info
+        if info != nil {
+            lastSenderID = senderID
         }
         return info
     }

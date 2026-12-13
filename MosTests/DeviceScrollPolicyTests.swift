@@ -46,14 +46,14 @@ final class DeviceScrollPolicyTests: XCTestCase {
         Options.shared.scroll.reverse = true
         Options.shared.scroll.step = 12
         let resolved = ScrollPolicyResolver.resolve(application: nil, device: makeDevice())
-        XCTAssertEqual(resolved, ResolvedScrollOptions(Options.shared.scroll))
+        XCTAssertEqual(resolved, Options.shared.scroll.values)
     }
 
     func testDeviceOverrideIgnoresGlobalWhileOtherSettingsFollowIt() {
         Options.shared.scroll.reverse = true
         Options.shared.scroll.smooth = true
         let device = makeDevice()
-        device.beginOverriding(.reverse)
+        device.beginOverriding([.reverse])
         device.scroll.reverse = false
 
         XCTAssertFalse(ScrollPolicyResolver.resolve(application: nil, device: device).isReverseVertical)
@@ -67,7 +67,7 @@ final class DeviceScrollPolicyTests: XCTestCase {
         Options.shared.scroll.speed = 6.5
         let device = makeDevice()
         device.scroll.speed = 1
-        device.beginOverriding(.speed)
+        device.beginOverriding([.speed])
         XCTAssertEqual(device.scroll.speed, 6.5, "overriding must start from the value the user was seeing")
     }
 
@@ -76,7 +76,7 @@ final class DeviceScrollPolicyTests: XCTestCase {
         application.scroll.step = 20
         application.scroll.reverse = true
         let device = makeDevice()
-        device.beginOverriding(.reverse)
+        device.beginOverriding([.reverse])
         device.scroll.reverse = false
 
         let resolved = ScrollPolicyResolver.resolve(application: application, device: device)
@@ -94,7 +94,7 @@ final class DeviceScrollPolicyTests: XCTestCase {
     func testSmoothOverrideCarriesAxisAndTrackpadFlags() {
         Options.shared.scroll.smoothSimTrackpad = false
         let device = makeDevice()
-        device.beginOverriding(.smooth)
+        device.beginOverriding([.smooth])
         device.scroll.smoothSimTrackpad = true
         device.scroll.smoothHorizontal = false
         let resolved = ScrollPolicyResolver.resolve(application: nil, device: device)
@@ -104,7 +104,7 @@ final class DeviceScrollPolicyTests: XCTestCase {
 
     func testDifferingSettingsIgnoreOverridesEqualToGlobal() {
         let device = makeDevice()
-        device.beginOverriding(.step)
+        device.beginOverriding([.step])
         XCTAssertTrue(device.differingSettings().isEmpty)
         device.scroll.step = Options.shared.scroll.step + 0.001
         XCTAssertTrue(device.differingSettings().isEmpty, "sub-display differences are not shown")
@@ -166,7 +166,7 @@ final class DeviceScrollPolicyTests: XCTestCase {
         let device = makeDevice()
         device.displayName = "Desk mouse"
         device.disabled = true
-        device.beginOverriding(.speed)
+        device.beginOverriding([.speed])
         device.scroll.speed = 7
         let data = try Options.encodeDevices([device], mergingUnknowns: [])
         let decoded = Options.decodeDevices(from: data)
@@ -225,7 +225,8 @@ final class DeviceScrollPolicyTests: XCTestCase {
                    "smoothVertical":true,"smoothHorizontal":true}}
         """.data(using: .utf8)!
         let app = try JSONDecoder().decode(Application.self, from: raw)
-        XCTAssertEqual(app.scrollMode, .custom, "the fork wrote effective values, so the copy is complete")
+        XCTAssertEqual(app.scrollMode, .custom)
+        XCTAssertEqual(app.overrides, [.speed], "fork per-setting overrides load unchanged")
         XCTAssertEqual(app.scroll.speed, 6)
         XCTAssertEqual(app.buttonMode, .inherit)
     }

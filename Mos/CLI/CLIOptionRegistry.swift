@@ -19,6 +19,8 @@ struct CLISetting {
         case hotkey
         /// JSON: ButtonBinding 数组 (复用 app 自身 Codable 校验)
         case bindings
+        /// JSON: 滚动设定项名称数组 (ScrollSetting raw values)
+        case scrollSettings
     }
     enum Scope {
         /// 仅全局 (mos get/set)
@@ -118,6 +120,9 @@ enum CLIOptionRegistry {
         CLISetting(keyPath: "scrollMode", kind: .string, scope: .perApp, nullable: false, range: nil,
                    allowedValues: ScrollAppPolicyMode.allCases.map(\.rawValue),
                    help: "Per-app scrolling policy: inherit, custom, or disabled (independent of buttonMode)", storage: nil),
+        CLISetting(keyPath: "overrides", kind: .scrollSettings, scope: .perApp, nullable: false, range: nil,
+                   allowedValues: ScrollSetting.allCases.map(\.rawValue),
+                   help: "Scroll settings this app overrides (others follow the global settings), e.g. [\"speed\",\"step\"]; [] inherits everything. Values come from scroll.*; setting a scroll.* field of an app that already overrides some settings adds that setting", storage: nil),
         CLISetting(keyPath: "includedInScrollAllowlist", kind: .bool, scope: .perApp, nullable: false, range: nil,
                    help: "Include this application in scroll allowlist matching when application.allowlist is true", storage: nil),
         CLISetting(keyPath: "buttonMode", kind: .string, scope: .perApp, nullable: false, range: nil,
@@ -282,6 +287,19 @@ extension CLIOptionRegistry {
                 return .failure("\(setting.keyPath): invalid button bindings (each element must decode as a ButtonBinding; run 'mos get buttons.binding' for a template)")
             }
             return .success(canonical)
+        case .scrollSettings:
+            guard case let .json(object) = value, let names = object as? [Any] else {
+                return .failure("\(setting.keyPath): expects a JSON array of setting names like [\"speed\",\"step\"]")
+            }
+            var canonical = Set<String>()
+            for name in names {
+                guard let text = name as? String, ScrollSetting(rawValue: text) != nil else {
+                    let allowed = ScrollSetting.allCases.map(\.rawValue).joined(separator: ", ")
+                    return .failure("\(setting.keyPath): '\(name)' is not a scroll setting (expected any of: \(allowed))")
+                }
+                canonical.insert(text)
+            }
+            return .success(canonical.sorted())
         }
     }
 
