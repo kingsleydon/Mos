@@ -84,6 +84,8 @@ class ScrollCore: ScrollActionPort {
 #endif
     // 例外应用数据
     var application: Application?
+    // 例外设备数据 (产生当前滚动事件的设备)
+    var device: ScrollDevice?
     private var lastScrollTargetRunningApplication: NSRunningApplication?
     private var optionsObserverInstalled = false
     private var nonModifierHotkeyCacheDirty = true
@@ -92,7 +94,7 @@ class ScrollCore: ScrollActionPort {
     private var retainsTrackpadIdentity = false
     private lazy var observeScrollOptions: Void = {
         optionsObserverInstalled = true
-        Options.shared.observe([.scroll, .application]) { [weak self] _ in
+        Options.shared.observe([.scroll, .application, .device]) { [weak self] _ in
             self?.nonModifierHotkeyCacheDirty = true
             self?.syncTrackpadIdentity()
             self?.reconcileHotkeyStatesAfterOptionsChange()
@@ -179,13 +181,15 @@ class ScrollCore: ScrollActionPort {
         let previousApplication = application
         lastScrollTargetRunningApplication = targetRunningApplication
         application = ScrollUtils.shared.getTargetApplication(from: targetRunningApplication)
+        device = ScrollUtils.shared.getTargetDevice(from: event)
         let targetAppChanged = application != previousApplication
         reconcileHotkeyStatesForScroll(
             event: event,
             application: application,
             syncPosterShifting: !targetAppChanged
         )
-        // 平滑/翻转
+        // 平滑/翻转: 全局 → 例外应用 → 例外设备 (按设定项覆盖);
+        // 停用的应用/设备, 以及白名单下未列出的应用/设备: 全部关闭 (原生滚动透传)
         var enableSmooth = false,
             enableSmoothVertical = false,
             enableSmoothHorizontal = false,
@@ -194,24 +198,16 @@ class ScrollCore: ScrollActionPort {
         var step = Options.shared.scroll.step,
             speed = Options.shared.scroll.speed,
             duration = Options.shared.scroll.durationTransition
-        if let targetApplication = application {
-            if targetApplication.appliesScroll(allowlistEnabled: Options.shared.application.allowlist) {
-                enableSmooth = targetApplication.isSmooth(blockSmooth)
-                enableSmoothVertical = targetApplication.isSmoothVertical(blockSmooth)
-                enableSmoothHorizontal = targetApplication.isSmoothHorizontal(blockSmooth)
-                enableReverseVertical = targetApplication.isReverseVertical()
-                enableReverseHorizontal = targetApplication.isReverseHorizontal()
-                step = targetApplication.getStep()
-                speed = targetApplication.getSpeed()
-                duration = targetApplication.getDuration()
-            }
-        } else if !Options.shared.application.allowlist {
-            enableSmooth = Options.shared.scroll.smooth && !blockSmooth
-            enableSmoothVertical = enableSmooth && Options.shared.scroll.smoothVertical
-            enableSmoothHorizontal = enableSmooth && Options.shared.scroll.smoothHorizontal
-            let allowReverse = Options.shared.scroll.reverse
-            enableReverseVertical = allowReverse && Options.shared.scroll.reverseVertical
-            enableReverseHorizontal = allowReverse && Options.shared.scroll.reverseHorizontal
+        if ScrollPolicyResolver.isActive(application: application, device: device) {
+            let resolved = ScrollPolicyResolver.resolve(application: application, device: device)
+            enableSmooth = resolved.isSmooth(blockSmooth)
+            enableSmoothVertical = resolved.isSmoothVertical(blockSmooth)
+            enableSmoothHorizontal = resolved.isSmoothHorizontal(blockSmooth)
+            enableReverseVertical = resolved.isReverseVertical
+            enableReverseHorizontal = resolved.isReverseHorizontal
+            step = resolved.step
+            speed = resolved.speed
+            duration = resolved.durationTransition
         }
         // Launchpad 激活则强制屏蔽平滑
         if ScrollUtils.shared.getLaunchpadActivity(withRunningApplication: targetRunningApplication) {
@@ -309,6 +305,9 @@ class ScrollCore: ScrollActionPort {
             || (0..<applications.count).contains { index in
                 guard let app = applications.get(by: index), app.scrollMode == .custom else { return false }
                 return app.scroll.smooth && app.scroll.smoothSimTrackpad
+            }
+            || options.device.devices.allElements.contains { device in
+                !device.disabled && device.isOverridden(.smooth) && device.scroll.smooth && device.scroll.smoothSimTrackpad
             }
         )
         guard shouldRetain != retainsTrackpadIdentity else { return }
@@ -780,6 +779,10 @@ class ScrollCore: ScrollActionPort {
     
     // MARK: - 鼠标事件处理
     let mouseLeftEventCallBack: CGEventTapCallBack = { (proxy, type, event, refcon) in
+        // 停用 / 白名单设备上的点击不影响滚动
+        if InputBypass.shouldBypassPointingEvent(event) {
+            return nil
+        }
         // 如果点击左键则停止滚动
         ScrollPoster.shared.stop()
         return nil

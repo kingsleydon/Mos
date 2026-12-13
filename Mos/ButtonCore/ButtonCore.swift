@@ -19,6 +19,8 @@ class ButtonCore {
     
     // 拦截层
     var dispatchInterceptor: Interceptor?
+    // 停用 / 白名单设备上被忽略的鼠标按键
+    let bypassedPresses = BypassedPressTracker()
     // 组合的按钮事件掩码
     let otherDown = CGEventMask(1 << CGEventType.otherMouseDown.rawValue)
     let keyDown = CGEventMask(1 << CGEventType.keyDown.rawValue)
@@ -41,10 +43,15 @@ class ButtonCore {
         // Tap 被系统禁用时, 清理活跃绑定状态并直接放行
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             InputProcessor.shared.clearActiveBindings()
+            ButtonCore.shared.bypassedPresses.reset()
             return Unmanaged.passUnretained(event)
         }
         // 跳过 Mos 合成事件, 避免 executeCustom 发出的事件被重复处理
         if event.getIntegerValueField(.eventSourceUserData) == MosEventMarker.syntheticCustom {
+            return Unmanaged.passUnretained(event)
+        }
+        // 停用 / 白名单设备: 忽略整个按键过程 (按下与抬起), 不影响其他设备上已按下的绑定
+        if ButtonCore.shared.bypassedPresses.shouldBypass(event, type: type) {
             return Unmanaged.passUnretained(event)
         }
 
@@ -83,6 +90,7 @@ class ButtonCore {
                 )
                 dispatchInterceptor?.onRestart = {
                     InputProcessor.shared.clearActiveBindings()
+                    ButtonCore.shared.bypassedPresses.reset()
                 }
                 isActive = true
             } catch {
@@ -100,6 +108,7 @@ class ButtonCore {
             dispatchInterceptor?.stop()
             dispatchInterceptor = nil
             InputProcessor.shared.clearActiveBindings()
+            bypassedPresses.reset()
             isActive = false
         }
     }

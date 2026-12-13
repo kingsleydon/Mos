@@ -170,6 +170,14 @@ class ScrollUtils {
     private var lastSourceIsRemoteControl: Bool = false
 
     /// 检测事件来源是否为远程桌面应用
+    // 从 Devices 中取回产生该事件的设备的例外设置; 未配置任何设备时跳过识别 (此时设备白名单下也不会命中)
+    func getTargetDevice(from event: CGEvent) -> ScrollDevice? {
+        let devices = Options.shared.device.devices
+        guard devices.count > 0 else { return nil }
+        guard let info = PointingDeviceRegistry.shared.device(for: event) else { return nil }
+        return devices.get(by: info.identity)
+    }
+
     func isFromRemoteApplication(_ event: CGEvent) -> Bool {
         let sourcePID = pid_t(event.getIntegerValueField(.eventSourceUnixProcessID))
         if sourcePID == 0 { return false }

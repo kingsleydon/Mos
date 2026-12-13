@@ -13,6 +13,27 @@ class PreferencesTabViewController: NSTabViewController {
     private let backdrop = NSVisualEffectView()
     private var requestedContentSize: NSSize?
 
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        insertDevicesTab()
+    }
+
+    /// 例外设备面板 (纯代码构建), 放在 "应用" 面板之后
+    private func insertDevicesTab() {
+        guard !tabViewItems.contains(where: { ($0.identifier as? String) == PreferencesDevicesViewController.identifier }) else { return }
+        let controller = PreferencesDevicesViewController()
+        let item = NSTabViewItem(viewController: controller)
+        item.identifier = PreferencesDevicesViewController.identifier
+        item.label = NSLocalizedString("overridesDevicesSegment", comment: "Devices preferences tab")
+        if #available(macOS 11.0, *), let image = NSImage(systemSymbolName: "computermouse", accessibilityDescription: nil) {
+            item.image = image
+        } else {
+            item.image = NSImage(named: "SF.gauge")
+        }
+        let applicationIndex = tabViewItems.firstIndex { ($0.identifier as? String) == PANEL_IDENTIFIER.application }
+        insertTabViewItem(item, at: applicationIndex.map { $0 + 1 } ?? tabViewItems.count)
+    }
+
     override func viewDidAppear() {
         super.viewDidAppear()
         if backdrop.superview == nil {

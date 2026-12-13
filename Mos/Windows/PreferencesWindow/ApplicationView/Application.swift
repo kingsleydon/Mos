@@ -64,6 +64,8 @@ class Application: Codable, Equatable {
         case scroll
         case buttonMode
         case buttons
+        /// kingsleydon/Mos 4.3 fork 的 "在该应用中停用 Mos" (只读, 映射为滚动与按键均 disabled)
+        case legacyForkDisabled = "disabled"
     }
 
     // 初始化 (始终深拷贝传入容器, 避免与全局 Options.shared.scroll / .buttons 引用别名污染)
@@ -103,6 +105,10 @@ class Application: Codable, Equatable {
             let legacyInherit = try container.decodeIfPresent(Bool.self, forKey: .inherit) ?? true
             scrollMode = legacyInherit ? .inherit : .custom
         }
+        let legacyForkDisabled = try container.decodeIfPresent(Bool.self, forKey: .legacyForkDisabled) ?? false
+        if legacyForkDisabled && !container.contains(.scrollMode) {
+            scrollMode = .disabled
+        }
         includedInScrollAllowlist = try container.decodeIfPresent(Bool.self, forKey: .includedInScrollAllowlist) ?? true
         scroll = try container.decodeIfPresent(OPTIONS_SCROLL_DEFAULT.self, forKey: .scroll) ?? OPTIONS_SCROLL_DEFAULT()
 
@@ -132,6 +138,8 @@ class Application: Codable, Equatable {
 
         if let explicitButtonMode {
             buttonMode = explicitButtonMode
+        } else if legacyForkDisabled {
+            buttonMode = .disabled
         } else if !hasExplicitButtonsObject {
             // v1: buttons 缺失或为 null → 继承全局
             buttonMode = .inherit

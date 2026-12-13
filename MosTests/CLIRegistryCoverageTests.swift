@@ -175,7 +175,7 @@ final class CLIRegistryCoverageTests: XCTestCase {
 
     /// 根容器与顶层属性对账: 防止新增 OptionsGroup 分组 (如 gestures/autoScroll) 或 Options 顶层持久化字段绕过 5 容器枚举
     func testOptionsRootPropertiesAndGroupsAreAccountedFor() {
-        let expectedGroups: Set<OptionsGroup> = [.general, .update, .scroll, .buttons, .application]
+        let expectedGroups: Set<OptionsGroup> = [.general, .update, .scroll, .buttons, .application, .device]
         XCTAssertEqual(
             Set(OptionsGroup.allCases),
             expectedGroups,
@@ -187,6 +187,7 @@ final class CLIRegistryCoverageTests: XCTestCase {
             "readingOptionsLock",
             "preservedUnknownBindings",
             "preservedUnknownApplications",
+            "preservedUnknownDevices",
             "batchUpdateDepth",
             "batchedDirtyGroups",
             "observers",
@@ -199,6 +200,10 @@ final class CLIRegistryCoverageTests: XCTestCase {
             (
                 "scrollNormalizeTiming",
                 "Experimental frame-timing normalization toggle; kept out of stable CLI schema until its UX/default behavior graduates."
+            ),
+            (
+                "device",
+                "Per-device scroll overrides are keyed by connected hardware (VendorID/ProductID) and edited from the Devices list; kept GUI-only until device identity is part of the CLI schema."
             ),
         ]
         for exemption in explicitRootPreferenceExemptions {

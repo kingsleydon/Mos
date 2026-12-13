@@ -56,11 +56,16 @@ struct OptionItem {
         static let Applications = "applications"
         static let LegacyV1Backup = "applications_backup_v1"
     }
+
+    struct Device {
+        static let Allowlist = "deviceAllowlist"
+        static let Devices = "devices"
+    }
 }
 
 /// 配置分组: 变更通知与脏组写入的粒度
 enum OptionsGroup: CaseIterable {
-    case general, update, scroll, buttons, application
+    case general, update, scroll, buttons, application, device
 }
 
 class Options {
@@ -95,12 +100,18 @@ class Options {
     var application = OPTIONS_APPLICATION_DEFAULT() {
         didSet { markChanged(.application) }
     }
+    // 设备 (GUI-only, 不在 OptionsSchema/CLI 中)
+    var device = OPTIONS_DEVICE_DEFAULT() {
+        didSet { markChanged(.device) }
+    }
 
     /// 保留无法 decode 的 binding 原始 JSON 元素 (来自未来 Mos 版本).
     /// 在 save 时按原索引合回去, 防止用户升级后再降级时丢失新版数据.
     fileprivate var preservedUnknownBindings: [PreservedUnknownItem] = []
     /// 保留无法 decode 的 Application 原始 JSON 元素 (防止单条损坏或未来版本数据清空整张应用表).
     fileprivate var preservedUnknownApplications: [Any] = []
+    /// 保留无法 decode 的设备原始 JSON 元素
+    fileprivate var preservedUnknownDevices: [Any] = []
     /// 批量更新事务深度 (> 0 时暂存脏组, 事务结束时按组去重统一派发观察者).
     fileprivate var batchUpdateDepth = 0
     fileprivate var batchedDirtyGroups: Set<OptionsGroup> = []
@@ -127,6 +138,7 @@ class Options {
             scroll = defaults
             scrollNormalizeTiming = normalized
             application = OPTIONS_APPLICATION_DEFAULT()
+            device = OPTIONS_DEVICE_DEFAULT()
         }
     }
     #if MOS_SCROLL_BENCHMARK
@@ -181,9 +193,15 @@ extension Options {
         scheduleSaveFlush()
     }
 
-    /// 身份路由: scroll 容器被全局配置与 per-app (Application.scroll) 复用
+    /// 身份路由: scroll 容器被全局配置, per-app (Application.scroll) 与 per-device (ScrollDevice.scroll) 复用
     func markChanged(scrollContainer: OPTIONS_SCROLL_DEFAULT) {
-        markChanged(scrollContainer === scroll ? .scroll : .application)
+        if scrollContainer === scroll {
+            markChanged(.scroll)
+        } else if device.devices.allElements.contains(where: { $0.scroll === scrollContainer }) {
+            markChanged(.device)
+        } else {
+            markChanged(.application)
+        }
     }
     /// 身份路由: buttons 容器被全局配置与 per-app (Application.buttons) 复用
     func markChanged(buttonsContainer: OPTIONS_BUTTONS_DEFAULT) {
@@ -234,6 +252,9 @@ extension Options {
         for entry in OptionsSchema.all { read(entry) }
         // Outside the schema: the read falls back to two legacy experiment keys.
         scrollNormalizeTiming = OptionItem.Scroll.readNormalizeTiming(from: .standard)
+        // Outside the schema: per-device overrides are GUI-only.
+        device.allowlist = UserDefaults.standard.bool(forKey: OptionItem.Device.Allowlist)
+        device.devices = loadDevicesData()
         ButtonUtils.shared.invalidateCache()
         // 解锁
         readingOptionsLock = false
@@ -275,6 +296,9 @@ extension Options {
         for entry in OptionsSchema.all where entry.group == group { write(entry) }
         if group == .scroll {
             UserDefaults.standard.set(scrollNormalizeTiming, forKey: OptionItem.Scroll.NormalizeTiming)
+        }
+        if group == .device {
+            saveDevicesData()
         }
     }
 
@@ -362,6 +386,65 @@ extension Options {
             UserDefaults.standard.set(mergedData, forKey: OptionItem.Button.Bindings)
         } catch {
             NSLog("Failed to encode button bindings data: \(error), skipping save")
+        }
+    }
+
+    /// 设备列表 (逐条容错: 无法解码的条目原样保留, 不清空整张设备表)
+    static func makeDeviceArray(_ items: [ScrollDevice]) -> EnhanceArray<ScrollDevice> {
+        return EnhanceArray<ScrollDevice>(
+            withArray: items,
+            matchKey: "identity",
+            keyExtractor: { $0.identity },
+            uniqueKey: true,
+            forObserver: { Options.shared.markChanged(.device) }
+        )
+    }
+
+    private func loadDevicesData() -> EnhanceArray<ScrollDevice> {
+        preservedUnknownDevices = []
+        let rawValue = UserDefaults.standard.object(forKey: OptionItem.Device.Devices)
+        guard let data = rawValue as? Data else {
+            if rawValue != nil {
+                NSLog("Devices data has wrong type: \(type(of: rawValue)), leaving untouched and using empty list")
+            }
+            return Options.makeDeviceArray([])
+        }
+        let decoded = Options.decodeDevices(from: data)
+        preservedUnknownDevices = decoded.unknownElements
+        return Options.makeDeviceArray(decoded.devices)
+    }
+
+    static func decodeDevices(from data: Data) -> (devices: [ScrollDevice], unknownElements: [Any]) {
+        guard let array = (try? JSONSerialization.jsonObject(with: data)) as? [Any] else {
+            NSLog("Devices data is not a JSON array, using empty list")
+            return ([], [])
+        }
+        var devices: [ScrollDevice] = []
+        var unknowns: [Any] = []
+        for element in array {
+            if let elementData = try? JSONSerialization.data(withJSONObject: element),
+               let device = try? JSONDecoder().decode(ScrollDevice.self, from: elementData) {
+                devices.append(device)
+            } else {
+                unknowns.append(element)
+            }
+        }
+        return (devices, unknowns)
+    }
+
+    static func encodeDevices(_ devices: [ScrollDevice], mergingUnknowns unknowns: [Any]) throws -> Data {
+        let knownData = try JSONEncoder().encode(devices)
+        let known = (try JSONSerialization.jsonObject(with: knownData)) as? [Any] ?? []
+        return try JSONSerialization.data(withJSONObject: known + unknowns)
+    }
+
+    private func saveDevicesData() {
+        UserDefaults.standard.set(device.allowlist, forKey: OptionItem.Device.Allowlist)
+        do {
+            let data = try Options.encodeDevices(device.devices.allElements, mergingUnknowns: preservedUnknownDevices)
+            UserDefaults.standard.set(data, forKey: OptionItem.Device.Devices)
+        } catch {
+            NSLog("Failed to serialize devices data: \(error), skipping save")
         }
     }
 

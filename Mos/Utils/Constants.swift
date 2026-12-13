@@ -249,6 +249,14 @@ class OPTIONS_APPLICATION_DEFAULT {
     )
 }
 
+// 例外设备
+class OPTIONS_DEVICE_DEFAULT {
+    var allowlist = false {
+        didSet {Options.shared.markChanged(.device)}
+    }
+    var devices = Options.makeDeviceArray([])
+}
+
 // MARK: - Notification Names
 extension Notification.Name {
     /// 辅助功能权限在运行时被撤销

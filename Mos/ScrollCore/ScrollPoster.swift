@@ -701,21 +701,12 @@ private extension ScrollPoster {
         }
     }
 
-    /// 主线程读取当前 (全局 / 例外应用) 配置存入快照。调用方须持有 stateLock。
+    /// 主线程读取当前 (全局 / 例外应用 / 例外设备) 配置存入快照。调用方须持有 stateLock。
     func captureConfigSnapshotLocked() {
-        let simTrackpad: Bool
-        if let application = ScrollCore.shared.application {
-            switch application.scrollMode {
-            case .custom:
-                simTrackpad = application.scroll.smoothSimTrackpad
-            case .disabled:
-                simTrackpad = false
-            case .inherit:
-                simTrackpad = Options.shared.scroll.smoothSimTrackpad
-            }
-        } else {
-            simTrackpad = Options.shared.scroll.smoothSimTrackpad
-        }
+        let application = ScrollCore.shared.application
+        let simTrackpad = application?.scrollMode == .disabled
+            ? false
+            : ScrollPolicyResolver.resolve(application: application, device: ScrollCore.shared.device).smoothSimTrackpad
         // Keep the sender stable even if device registration completes during a scroll.
         let sender = simTrackpad
             ? (clockSessionActive && config.simTrackpadEnabled ? config.trackpadSender : VirtualTrackpadIdentity.shared.sender)
