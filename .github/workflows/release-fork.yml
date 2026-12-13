@@ -3,7 +3,8 @@ name: Release Fork Build
 # 推送 v*-kingsley.* 标签触发: 构建 Release 配置的 Mos.app (ad-hoc 签名, 不公证, 不含 Sparkle 更新源),
 # 并创建 GitHub 草稿 Release. 发布草稿由人工在 GitHub 上完成.
 # ad-hoc 签名没有描述文件, 不能携带受限权限 (com.apple.developer.hid.virtual.device), 否则系统拒绝启动;
-# 因此改用空 entitlements, 依赖虚拟 HID 的功能 (模拟触控板身份 / 应用滚动适配器) 在运行时自动降级.
+# 因此构建前从 Mos 的 entitlements 中移除它 (只改 Mos 自己的文件; 命令行覆盖 CODE_SIGN_ENTITLEMENTS 会波及 SPM 包 target),
+# 依赖虚拟 HID 的功能 (模拟触控板身份 / 应用滚动适配器) 在运行时自动降级.
 on:
   push:
     tags:
@@ -23,13 +24,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Drop restricted entitlement
+        run: |
+          /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.hid.virtual.device" Mos/MosRelease.entitlements
+          cat Mos/MosRelease.entitlements
+
       - name: Build
         run: |
           xcodebuild -scheme Profile -configuration Release \
             -destination 'generic/platform=macOS' \
             -derivedDataPath build/DerivedData \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
-            CODE_SIGN_ENTITLEMENTS=Mos/MosDebug.entitlements \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS=MOS_FORK_BUILD \
             MARKETING_VERSION="${VERSION#v}" \
             CURRENT_PROJECT_VERSION="$(date -u +%Y%m%d).${{ github.run_number }}" \
