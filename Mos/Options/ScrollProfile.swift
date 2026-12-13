@@ -6,22 +6,22 @@
 
 import Cocoa
 
-/// 滚动配置的值快照 (不触发持久化)
-struct ScrollValues: Equatable {
-    var smooth: Bool
-    var reverse: Bool
-    var reverseVertical: Bool
-    var reverseHorizontal: Bool
-    var dash: ScrollHotkey?
-    var toggle: ScrollHotkey?
-    var block: ScrollHotkey?
-    var step: Double
-    var speed: Double
-    var duration: Double
-    var deadZone: Double
-    var smoothSimTrackpad: Bool
-    var smoothVertical: Bool
-    var smoothHorizontal: Bool
+/// 滚动配置的字段与默认值 (唯一定义处). OPTIONS_SCROLL_DEFAULT 以它为存储, 热路径直接按值读取
+struct ScrollValues: Equatable, Codable {
+    var smooth = true
+    var reverse = true
+    var reverseVertical = true
+    var reverseHorizontal = true
+    var dash: ScrollHotkey? = ScrollHotkey(type: .keyboard, code: KeyCode.optionL)
+    var toggle: ScrollHotkey? = ScrollHotkey(type: .keyboard, code: KeyCode.shiftL)
+    var block: ScrollHotkey? = ScrollHotkey(type: .keyboard, code: KeyCode.commandL)
+    var step = 33.6
+    var speed = 2.70
+    var duration = 4.35
+    var deadZone = 1.00
+    var smoothSimTrackpad = false
+    var smoothVertical = true
+    var smoothHorizontal = true
 
     var durationTransition: Double {
         return OPTIONS_SCROLL_DEFAULT.generateDurationTransition(with: duration)

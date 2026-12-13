@@ -126,56 +126,30 @@ class OPTIONS_BUTTONS_DEFAULT: Codable {
 
 // 滚动
 // 容器被全局配置与 per-app (Application.scroll) 复用, didSet 经 Options 按引用身份路由归属组
+/// 滚动配置容器 (全局 / 例外应用 / 例外设备共用). 唯一存储是 values: 字段与默认值定义在 ScrollValues,
+/// 经 dynamic member 读写 (scroll.step / \Options.scroll.step), 每次写入都通知 Options
+@dynamicMemberLookup
 class OPTIONS_SCROLL_DEFAULT: Codable {
-    var smooth = true {
+    private(set) var values = ScrollValues() {
         didSet {Options.shared.markChanged(scrollContainer: self)}
     }
-    var reverse = true {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
-    }
-    var reverseVertical = true {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
-    }
-    var reverseHorizontal = true {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
-    }
-    var dash: ScrollHotkey? = ScrollHotkey(type: .keyboard, code: KeyCode.optionL) {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
-    }
-    var toggle: ScrollHotkey? = ScrollHotkey(type: .keyboard, code: KeyCode.shiftL) {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
-    }
-    var block: ScrollHotkey? = ScrollHotkey(type: .keyboard, code: KeyCode.commandL) {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
-    }
-    var step = 33.6 {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
-    }
-    var speed = 2.70 {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
-    }
-    var duration = 4.35 {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
+    subscript<T>(dynamicMember keyPath: WritableKeyPath<ScrollValues, T>) -> T {
+        get { return values[keyPath: keyPath] }
+        set { values[keyPath: keyPath] = newValue }
     }
     var durationTransition: Double {
-        OPTIONS_SCROLL_DEFAULT.generateDurationTransition(with: duration)
-    }
-    var deadZone = 1.00 {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
-    }
-    var smoothSimTrackpad = false {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
-    }
-    var smoothVertical = true {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
-    }
-    var smoothHorizontal = true {
-        didSet {Options.shared.markChanged(scrollContainer: self)}
+        return values.durationTransition
     }
     // Older per-app presets stored their unlocked duration in this Codable field.
     var durationBeforeSimTrackpadLock: Double?
 
     init() {}
+
+    // 从值快照构造 (designated init 内赋值不触发 didSet)
+    init(values: ScrollValues, durationBeforeSimTrackpadLock: Double? = nil) {
+        self.values = values
+        self.durationBeforeSimTrackpadLock = durationBeforeSimTrackpadLock
+    }
 
     convenience init(copying other: OPTIONS_SCROLL_DEFAULT) {
         self.init(values: other.values, durationBeforeSimTrackpadLock: other.durationBeforeSimTrackpadLock)
@@ -185,56 +159,29 @@ class OPTIONS_SCROLL_DEFAULT: Codable {
         return OPTIONS_SCROLL_DEFAULT(copying: self)
     }
 
-    // 从值快照构造 (designated init 内赋值不触发 didSet)
-    init(values: ScrollValues, durationBeforeSimTrackpadLock: Double? = nil) {
-        self.smooth = values.smooth
-        self.reverse = values.reverse
-        self.reverseVertical = values.reverseVertical
-        self.reverseHorizontal = values.reverseHorizontal
-        self.dash = values.dash
-        self.toggle = values.toggle
-        self.block = values.block
-        self.step = values.step
-        self.speed = values.speed
-        self.duration = values.duration
-        self.deadZone = values.deadZone
-        self.smoothSimTrackpad = values.smoothSimTrackpad
-        self.smoothVertical = values.smoothVertical
-        self.smoothHorizontal = values.smoothHorizontal
-        self.durationBeforeSimTrackpadLock = durationBeforeSimTrackpadLock
-    }
-
-    // 值快照 (滚动热路径使用, 避免引用共享)
-    var values: ScrollValues {
-        return ScrollValues(
-            smooth: smooth, reverse: reverse, reverseVertical: reverseVertical, reverseHorizontal: reverseHorizontal,
-            dash: dash, toggle: toggle, block: block,
-            step: step, speed: speed, duration: duration, deadZone: deadZone,
-            smoothSimTrackpad: smoothSimTrackpad, smoothVertical: smoothVertical, smoothHorizontal: smoothHorizontal
-        )
-    }
-
-    // 写入值快照; 只赋值变化的字段, 避免无意义的变更通知
+    // 写入值快照; 未变化时不发变更通知
     func apply(_ values: ScrollValues) {
-        if smooth != values.smooth { smooth = values.smooth }
-        if reverse != values.reverse { reverse = values.reverse }
-        if reverseVertical != values.reverseVertical { reverseVertical = values.reverseVertical }
-        if reverseHorizontal != values.reverseHorizontal { reverseHorizontal = values.reverseHorizontal }
-        if dash != values.dash { dash = values.dash }
-        if toggle != values.toggle { toggle = values.toggle }
-        if block != values.block { block = values.block }
-        if step != values.step { step = values.step }
-        if speed != values.speed { speed = values.speed }
-        if duration != values.duration { duration = values.duration }
-        if deadZone != values.deadZone { deadZone = values.deadZone }
-        if smoothSimTrackpad != values.smoothSimTrackpad { smoothSimTrackpad = values.smoothSimTrackpad }
-        if smoothVertical != values.smoothVertical { smoothVertical = values.smoothVertical }
-        if smoothHorizontal != values.smoothHorizontal { smoothHorizontal = values.smoothHorizontal }
+        if self.values != values { self.values = values }
+    }
+
+    // Codable: 字段平铺在同一层 (与历史格式一致), 外加遗留字段
+    private enum CodingKeys: String, CodingKey {
+        case durationBeforeSimTrackpadLock
+    }
+    required init(from decoder: Decoder) throws {
+        values = try ScrollValues(from: decoder)
+        durationBeforeSimTrackpadLock = try decoder.container(keyedBy: CodingKeys.self)
+            .decodeIfPresent(Double.self, forKey: .durationBeforeSimTrackpadLock)
+    }
+    func encode(to encoder: Encoder) throws {
+        try values.encode(to: encoder)
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(durationBeforeSimTrackpadLock, forKey: .durationBeforeSimTrackpadLock)
     }
 
     func restoreLegacyTrackpadDuration() {
         guard let savedDuration = durationBeforeSimTrackpadLock else { return }
-        duration = savedDuration
+        self.duration = savedDuration
         durationBeforeSimTrackpadLock = nil
     }
     // 工具
@@ -249,23 +196,14 @@ class OPTIONS_SCROLL_DEFAULT: Codable {
 }
 extension OPTIONS_SCROLL_DEFAULT: Equatable {
     static func == (l: OPTIONS_SCROLL_DEFAULT, r: OPTIONS_SCROLL_DEFAULT) -> Bool {
-        return (
-            l.smooth == r.smooth &&
-            l.reverse == r.reverse &&
-            l.reverseVertical == r.reverseVertical &&
-            l.reverseHorizontal == r.reverseHorizontal &&
-            l.dash == r.dash &&
-            l.toggle == r.toggle &&
-            l.block == r.block &&
-            l.step == r.step &&
-            l.speed == r.speed &&
-            l.duration == r.duration &&
-            l.deadZone == r.deadZone &&
-            l.smoothSimTrackpad == r.smoothSimTrackpad &&
-            l.smoothVertical == r.smoothVertical &&
-            l.smoothHorizontal == r.smoothHorizontal &&
-            l.durationBeforeSimTrackpadLock == r.durationBeforeSimTrackpadLock
-        )
+        return l.values == r.values && l.durationBeforeSimTrackpadLock == r.durationBeforeSimTrackpadLock
+    }
+}
+extension OPTIONS_SCROLL_DEFAULT: CustomReflectable {
+    // 对外按字段展示 (CLI 覆盖守门 / 调试打印): ScrollValues 的字段 + 遗留字段
+    var customMirror: Mirror {
+        let legacy: Mirror.Child = (label: "durationBeforeSimTrackpadLock", value: durationBeforeSimTrackpadLock as Any)
+        return Mirror(self, children: Array(Mirror(reflecting: values).children) + [legacy], displayStyle: .class)
     }
 }
 

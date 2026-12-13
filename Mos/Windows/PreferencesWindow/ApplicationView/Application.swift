@@ -22,27 +22,35 @@ class Application: Codable, Equatable, ScrollProfile {
         didSet { Options.shared.markChanged(.application) }
     }
 
-    // 滚动域 (与按键域完全独立)
-    // scrollMode 与 overrides 保持一致: 未停用时, 无覆盖项即 inherit, 有覆盖项即 custom;
-    // 停用 (disabled) 时保留 overrides 作为草稿, 恢复后继续生效
-    var scrollMode: ScrollAppPolicyMode = .inherit {
-        didSet {
-            Options.shared.markChanged(.application)
-            syncOverridesWithScrollMode()
-        }
-    }
-    /// 已覆盖的滚动设定项; 未覆盖的设定项沿用全局配置
+    // 滚动域 (与按键域完全独立). 唯一存储: 覆盖项 + 是否停用; scrollMode 由二者推导
+    /// 已覆盖的滚动设定项; 未覆盖的设定项沿用全局配置. 停用时保留为草稿, 恢复后继续生效
     var overrides: Set<ScrollSetting> = [] {
-        didSet {
-            Options.shared.markChanged(.application)
-            syncScrollModeWithOverrides()
+        didSet { Options.shared.markChanged(.application) }
+    }
+    var scrollDisabled = false {
+        didSet { Options.shared.markChanged(.application) }
+    }
+    /// 上游 v2 的整体模式: 停用 → disabled; 无覆盖项 → inherit; 有覆盖项 → custom
+    var scrollMode: ScrollAppPolicyMode {
+        get { scrollDisabled ? .disabled : (overrides.isEmpty ? .inherit : .custom) }
+        set {
+            scrollDisabled = newValue == .disabled
+            switch newValue {
+            case .inherit:
+                overrides = []
+            case .custom where overrides.isEmpty:
+                // 整体切换为自定义 = 覆盖全部设定项 (与上游 Copy-on-Fork 语义一致)
+                overrides = supportedSettings
+            case .custom, .disabled:
+                break
+            }
         }
     }
     var supportedSettings: Set<ScrollSetting> {
         return Set(ScrollSetting.allCases)
     }
     var activeOverrides: Set<ScrollSetting> {
-        return scrollMode == .disabled ? [] : overrides
+        return scrollDisabled ? [] : overrides
     }
 
     /// 由整体模式与记录的覆盖项得出覆盖集 (init / 解码 / CLI 共用):
@@ -110,7 +118,7 @@ class Application: Codable, Equatable, ScrollProfile {
         self.schemaVersion = OptionsSchemaVersion.current
         self.path = path
         self.bundleIdentifier = bundleIdentifier
-        self.scrollMode = scrollMode
+        self.scrollDisabled = scrollMode == .disabled
         // designated init 内赋值不触发 didSet: 整体自定义 = 覆盖全部设定项
         self.overrides = Application.normalizedOverrides(mode: scrollMode, recorded: nil)
         self.includedInScrollAllowlist = includedInScrollAllowlist
@@ -129,23 +137,25 @@ class Application: Codable, Equatable, ScrollProfile {
         bundleIdentifier = try container.decodeIfPresent(String.self, forKey: .bundleIdentifier)
         displayName = try container.decodeIfPresent(String.self, forKey: .displayName) ?? ""
 
-        // 滚动域: 优先读取 v2 scrollMode; 缺失时按 v1 inherit 布尔映射
+        // 滚动域: 优先读取 v2 scrollMode; 缺失时按 v1 inherit 布尔 / kingsley fork disabled 映射
+        var mode: ScrollAppPolicyMode
         if let explicitScrollMode = try container.decodeIfPresent(ScrollAppPolicyMode.self, forKey: .scrollMode) {
-            scrollMode = explicitScrollMode
+            mode = explicitScrollMode
         } else {
             let legacyInherit = try container.decodeIfPresent(Bool.self, forKey: .inherit) ?? true
-            scrollMode = legacyInherit ? .inherit : .custom
+            mode = legacyInherit ? .inherit : .custom
         }
         let legacyForkDisabled = try container.decodeIfPresent(Bool.self, forKey: .legacyForkDisabled) ?? false
         if legacyForkDisabled && !container.contains(.scrollMode) {
-            scrollMode = .disabled
+            mode = .disabled
         }
+        scrollDisabled = mode == .disabled
         includedInScrollAllowlist = try container.decodeIfPresent(Bool.self, forKey: .includedInScrollAllowlist) ?? true
         scroll = try container.decodeIfPresent(OPTIONS_SCROLL_DEFAULT.self, forKey: .scroll) ?? OPTIONS_SCROLL_DEFAULT()
         // 覆盖项: 新版按设定项记录; 旧版/上游只有整体模式
         let recordedOverrides = (try container.decodeIfPresent([String].self, forKey: .overrides))
             .map { Set($0.compactMap { ScrollSetting(rawValue: $0) }) }
-        overrides = Application.normalizedOverrides(mode: scrollMode, recorded: recordedOverrides)
+        overrides = Application.normalizedOverrides(mode: mode, recorded: recordedOverrides)
 
         // 按键域: 使用 RawJSONValue 逐条容错解码 buttons.binding, 防止单条未知/损坏绑定导致整应用或整表清空
         let explicitButtonMode = try container.decodeIfPresent(ButtonAppPolicyMode.self, forKey: .buttonMode)
@@ -302,27 +312,6 @@ extension Application {
 }
 
 private extension Application {
-    /// scrollMode 被直接设置 (旧版 inherit 开关 / CLI / 迁移) 时同步覆盖项.
-    /// 与 syncScrollModeWithOverrides 互相触发至多一跳即收敛, 无需重入标记
-    func syncOverridesWithScrollMode() {
-        switch scrollMode {
-        case .inherit:
-            if !overrides.isEmpty { overrides = [] }
-        case .custom:
-            // 整体切换为自定义 = 覆盖全部设定项 (与上游 Copy-on-Fork 语义一致)
-            if overrides.isEmpty { overrides = supportedSettings }
-        case .disabled:
-            break
-        }
-    }
-
-    /// 覆盖项变化时同步 scrollMode (停用状态不受影响)
-    func syncScrollModeWithOverrides() {
-        guard scrollMode != .disabled else { return }
-        let mode: ScrollAppPolicyMode = overrides.isEmpty ? .inherit : .custom
-        if scrollMode != mode { scrollMode = mode }
-    }
-
     /// 持久化快照: custom 时未覆盖的设定项取当前全局值 (只认整体模式的读取方只在 custom 时读取 scroll);
     /// inherit / disabled 原样保留草稿
     func persistedScroll() -> OPTIONS_SCROLL_DEFAULT {

@@ -58,6 +58,12 @@ final class CLIRegistryCoverageTests: XCTestCase {
             switch label {
             case "path", "schemaVersion", "preservedUnknownButtonBindings":
                 continue // 身份键、持久化版本号与未来版本未知绑定保留区, 非交互式 CLI 设置
+            case "scrollDisabled":
+                // 与 overrides 共同存储 scrollMode (计算属性), 经 scrollMode 寻址
+                XCTAssertNotNil(
+                    CLIOptionRegistry.appSetting(named: "scrollMode"),
+                    "CLI coverage gap: Application.scrollDisabled backs scrollMode, which is not addressable via 'mos app set'. \(Self.fixInstruction)"
+                )
             case "scroll":
                 // 递归: scroll 容器的每个字段都必须可经 "scroll.<name>" 在 app 作用域寻址
                 for scrollChild in Mirror(reflecting: OPTIONS_SCROLL_DEFAULT()).children {
@@ -106,7 +112,8 @@ final class CLIRegistryCoverageTests: XCTestCase {
         // per-app-only 条目对照 Application/scroll 的真实属性
         var appFieldNames: Set<String> = []
         for child in Mirror(reflecting: Application(path: "/x")).children where child.label != nil {
-            appFieldNames.insert(child.label!)
+            // scrollMode 为计算属性, 由 scrollDisabled + overrides 存储
+            appFieldNames.insert(child.label == "scrollDisabled" ? "scrollMode" : child.label!)
         }
         for setting in CLIOptionRegistry.perAppOnlySettings {
             let root = setting.keyPath.split(separator: ".").first.map(String.init) ?? setting.keyPath
