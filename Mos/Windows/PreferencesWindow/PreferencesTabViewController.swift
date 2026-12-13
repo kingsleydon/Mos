@@ -16,6 +16,11 @@ class PreferencesTabViewController: NSTabViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         insertDevicesTab()
+        // 不使用更新器的构建 (fork): 隐藏更新面板
+        if !UpdateManager.isEnabled,
+           let item = tabViewItems.first(where: { ($0.identifier as? String) == "updates" }) {
+            removeTabViewItem(item)
+        }
     }
 
     /// 例外设备面板 (纯代码构建), 放在 "应用" 面板之后
