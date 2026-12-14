@@ -40,7 +40,7 @@ extension ScrollOptionsContextProviding {
 
     func isSettingEditable(_ setting: ScrollSetting) -> Bool {
         guard let profile = currentScrollProfile else { return true }
-        return profile.supportedSettings.contains(setting)
+        return !profile.disabled && profile.supportedSettings.contains(setting)
     }
 
     func updateSmoothDependentControl(_ control: NSButton?, isOn: Bool) {

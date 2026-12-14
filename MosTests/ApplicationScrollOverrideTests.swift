@@ -100,6 +100,37 @@ final class ApplicationScrollOverrideTests: XCTestCase {
         XCTAssertEqual(application.scrollMode, .disabled, "editing overrides never re-enables a disabled app")
     }
 
+    func testEnabledSwitchTurnsScrollingAndButtonsOffTogether() {
+        let application = Application(path: "/Applications/Off.app")
+        application.overrides = [.speed]
+        application.disabled = true
+        XCTAssertEqual(application.scrollMode, .disabled)
+        XCTAssertEqual(application.buttonMode, .disabled)
+        XCTAssertTrue(application.activeOverrides.isEmpty)
+        XCTAssertEqual(application.overrides, [.speed], "overrides stay as a draft while Mos is off")
+
+        application.disabled = false
+        XCTAssertEqual(application.scrollMode, .custom)
+        XCTAssertEqual(application.buttonMode, .inherit, "buttons without their own bindings go back to following global")
+    }
+
+    func testEnablingRestoresCustomButtonsWhenBindingsExist() {
+        let application = Application(path: "/Applications/Off.app")
+        application.buttons = OPTIONS_BUTTONS_DEFAULT(binding: [ButtonBinding(triggerEvent: RecordedEvent(type: .mouse, code: 3, modifiers: 0, deviceFilter: nil), systemShortcutName: "copy", isEnabled: true)])
+        application.disabled = true
+        application.disabled = false
+        XCTAssertEqual(application.buttonMode, .custom)
+    }
+
+    func testEnablingLeavesNonDisabledButtonModeAlone() {
+        let application = Application(path: "/Applications/Off.app")
+        application.scrollMode = .disabled  // e.g. from the CLI, buttons untouched
+        application.buttonMode = .custom
+        application.disabled = false
+        XCTAssertEqual(application.scrollMode, .inherit)
+        XCTAssertEqual(application.buttonMode, .custom)
+    }
+
     func testEditingBackToGlobalValueRestoresInheritance() {
         let application = makeApplication()
         application.beginOverriding([.step])

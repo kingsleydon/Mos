@@ -254,7 +254,7 @@ extension PreferencesScrollingViewController {
     }
     // 更新重置按钮状态与显示
     func updateResetButtonState() {
-        let shouldShowResetButton = currentScrollProfile == nil ? differsFromDefaults() : differsFromGlobal()
+        let shouldShowResetButton = currentScrollProfile.map { !$0.disabled && differsFromGlobal() } ?? differsFromDefaults()
         // 动画过渡
         NSAnimationContext.runAnimationGroup({ context in
             context.duration = ANIMATION.duration
@@ -448,14 +448,16 @@ extension PreferencesScrollingViewController {
         for (setting, label) in settingLabels {
             guard let label = label else { continue }
             let isOverridden = differing.contains(setting)
-            label.textColor = isOverridden ? NSColor.labelColor : NSColor.secondaryLabelColor
-            if !isSettingEditable(setting) {
+            label.textColor = isOverridden && !profile.disabled ? NSColor.labelColor : NSColor.secondaryLabelColor
+            if profile.disabled {
+                label.toolTip = NSLocalizedString("overridesTurnedOffTooltip", comment: "Tooltip on scroll settings of an app or device where Mos is turned off")
+            } else if !isSettingEditable(setting) {
                 label.toolTip = NSLocalizedString("scrollSettingNotPerDeviceTooltip", comment: "Tooltip on scroll settings that cannot be overridden per device")
             } else {
                 label.toolTip = isOverridden ? nil : NSLocalizedString("scrollSettingInheritedTooltip", comment: "Tooltip on scroll settings that currently follow the global settings")
             }
             guard case let (button, offset)? = inheritButtons[setting] else { continue }
-            button.isHidden = !isOverridden
+            button.isHidden = !isOverridden || profile.disabled
             // 标题右对齐, 按钮紧贴文字左侧
             let textWidth = ceil(label.attributedStringValue.size().width)
             offset.constant = -(textWidth + 6)

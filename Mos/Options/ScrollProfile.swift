@@ -124,7 +124,9 @@ protocol ScrollProfile: AnyObject {
     var scroll: OPTIONS_SCROLL_DEFAULT { get set }
     var overrides: Set<ScrollSetting> { get set }
     var supportedSettings: Set<ScrollSetting> { get }
-    /// 当前生效的覆盖项: 停用时为空 (overrides 作为草稿保留, 界面仍可编辑)
+    /// 在此应用 / 设备上关闭 Mos; 停用时 overrides 作为草稿保留, 界面只读
+    var disabled: Bool { get set }
+    /// 当前生效的覆盖项: 停用时为空
     var activeOverrides: Set<ScrollSetting> { get }
 }
 

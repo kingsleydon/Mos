@@ -173,7 +173,12 @@ extension PreferencesApplicationViewController: NSTableViewDelegate, NSTableView
             case CellIdentifiers.applicationCell:
                 cell.imageView?.image = application.getIcon()
                 cell.imageView?.toolTip = application.path
+                cell.imageView?.alphaValue = application.disabled ? 0.5 : 1
                 cell.textField?.stringValue = application.getName()
+                cell.textField?.textColor = application.disabled ? .secondaryLabelColor : .controlTextColor
+                cell.textField?.toolTip = application.disabled ? NSLocalizedString("overridesSummaryDisabled", comment: "") : nil
+                let checkBox = enabledCheckBox(in: cell)
+                checkBox.state = application.disabled ? .off : .on
                 return cell
             // 设定: 滚动
             case CellIdentifiers.scrollingCell:
@@ -185,6 +190,29 @@ extension PreferencesApplicationViewController: NSTableViewDelegate, NSTableView
             default: break
         }
         return nil
+    }
+    // 启用开关: 放在图标左侧留白处 (首次复用该 cell 时创建)
+    private func enabledCheckBox(in cell: NSTableCellView) -> NSButton {
+        let identifier = NSUserInterfaceItemIdentifier("applicationEnabledCheckBox")
+        if let existing = cell.subviews.first(where: { $0.identifier == identifier }) as? NSButton {
+            return existing
+        }
+        let checkBox = NSButton(checkboxWithTitle: "", target: self, action: #selector(applicationEnabledClick(_:)))
+        checkBox.identifier = identifier
+        checkBox.toolTip = NSLocalizedString("overridesEnableApplicationTooltip", comment: "")
+        checkBox.translatesAutoresizingMaskIntoConstraints = false
+        cell.addSubview(checkBox)
+        NSLayoutConstraint.activate([
+            checkBox.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 2),
+            checkBox.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+        ])
+        return checkBox
+    }
+    @objc private func applicationEnabledClick(_ sender: NSButton) {
+        let row = tableView.row(for: sender)
+        guard let application = Options.shared.application.applications.get(by: row) else { return }
+        application.disabled = sender.state == .off
+        tableView.reloadData(forRowIndexes: [row], columnIndexes: IndexSet(integersIn: 0..<tableView.numberOfColumns))
     }
     // 行高
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {

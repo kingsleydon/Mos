@@ -52,6 +52,20 @@ class Application: Codable, Equatable, ScrollProfile {
     var activeOverrides: Set<ScrollSetting> {
         return scrollDisabled ? [] : overrides
     }
+    /// 界面的 "在此应用中启用 Mos" 开关: 读取滚动是否停用 (界面只配置滚动);
+    /// 关闭时滚动与按键一并停用, 重新启用时按键恢复为继承 (有独立绑定时为自定义)
+    var disabled: Bool {
+        get { scrollDisabled }
+        set {
+            scrollDisabled = newValue
+            if newValue {
+                buttonMode = .disabled
+            } else if buttonMode == .disabled {
+                let hasBindings = !buttons.binding.isEmpty || !preservedUnknownButtonBindings.isEmpty
+                buttonMode = hasBindings ? .custom : .inherit
+            }
+        }
+    }
 
     /// 由整体模式与记录的覆盖项得出覆盖集 (init / 解码 / CLI 共用):
     /// inherit 无覆盖; custom 未记录覆盖项 (上游/旧版整体自定义) 即覆盖全部; disabled 保留草稿

@@ -23,6 +23,8 @@ class PreferencesScrollingWithApplicationViewController: NSViewController, Scrol
     @IBOutlet weak var currentTargetApplicationIcon: NSImageView!
     @IBOutlet weak var currentTargetApplicationName: NSTextField!
     @IBOutlet weak var inheritGlobalSettingCheckBox: NSButton!
+    // 在此应用 / 设备上启用 Mos (代码创建, 插在名称与继承开关之间)
+    private let enabledCheckBox = NSButton(checkboxWithTitle: NSLocalizedString("overridesEnabledCheckbox", comment: "Checkbox in the app or device exception popover that turns Mos on or off there"), target: nil, action: nil)
 
     override func viewDidLoad() {
         // 初始化显示内容
@@ -37,6 +39,7 @@ class PreferencesScrollingWithApplicationViewController: NSViewController, Scrol
         }
         // 部分设定项被覆盖时显示为混合状态
         inheritGlobalSettingCheckBox.allowsMixedState = true
+        setupEnabledCheckBox()
         // 读取设置
         syncViewWithOptions()
     }
@@ -89,6 +92,37 @@ class PreferencesScrollingWithApplicationViewController: NSViewController, Scrol
         }
     }
 
+    private func setupEnabledCheckBox() {
+        guard let inherit = inheritGlobalSettingCheckBox, let header = inherit.superview,
+              let name = currentTargetApplicationName else { return }
+        enabledCheckBox.controlSize = inherit.controlSize
+        enabledCheckBox.font = inherit.font
+        enabledCheckBox.imagePosition = inherit.imagePosition
+        enabledCheckBox.target = self
+        enabledCheckBox.action = #selector(enabledClick(_:))
+        enabledCheckBox.toolTip = currentTargetDevice != nil
+            ? NSLocalizedString("overridesEnableDeviceTooltip", comment: "")
+            : NSLocalizedString("overridesEnableApplicationTooltip", comment: "Tooltip on the checkbox that turns Mos on or off for an app")
+        enabledCheckBox.translatesAutoresizingMaskIntoConstraints = false
+        header.addSubview(enabledCheckBox)
+        // 原布局: 继承开关紧跟名称; 改为 名称 → 启用 → 继承
+        header.constraints
+            .filter { ($0.firstItem === inherit && $0.firstAttribute == .leading) || ($0.secondItem === inherit && $0.secondAttribute == .leading) }
+            .forEach { $0.isActive = false }
+        NSLayoutConstraint.activate([
+            enabledCheckBox.leadingAnchor.constraint(equalTo: name.trailingAnchor, constant: 12),
+            inherit.leadingAnchor.constraint(equalTo: enabledCheckBox.trailingAnchor, constant: 12),
+            enabledCheckBox.centerYAnchor.constraint(equalTo: inherit.centerYAnchor),
+        ])
+    }
+
+    @objc private func enabledClick(_ sender: NSButton) {
+        currentScrollProfile?.disabled = sender.state == .off
+        // 内容页同步后经 onOptionsChanged 回调 syncViewWithOptions
+        currentContentViewController?.syncViewWithOptions()
+        reloadParentRow()
+    }
+
     private func reloadParentRow() {
         if let validParentTableView = parentTableView, let validParentTableRow = parentTableRow {
             validParentTableView.reloadData(forRowIndexes: [validParentTableRow], columnIndexes: IndexSet(integersIn: 0..<validParentTableView.numberOfColumns))
@@ -112,10 +146,13 @@ extension PreferencesScrollingWithApplicationViewController {
         // 继承: 全部继承 / 部分设定与全局不同
         guard let profile = currentScrollProfile else {
             inheritGlobalSettingCheckBox?.state = .off
+            enabledCheckBox.isHidden = true
             return
         }
+        enabledCheckBox.isHidden = false
+        enabledCheckBox.state = profile.disabled ? .off : .on
         let isInheritingAll = profile.differingSettings().isEmpty
         inheritGlobalSettingCheckBox?.state = isInheritingAll ? .on : .mixed
-        inheritGlobalSettingCheckBox?.isEnabled = !isInheritingAll
+        inheritGlobalSettingCheckBox?.isEnabled = !isInheritingAll && !profile.disabled
     }
 }
