@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "eslint .",
     "test:appcast": "node --test scripts/*appcast*.test.mjs",
+    "test:indexnow": "node --test scripts/indexnow-notify.test.mjs",
     "check:ai": "node scripts/verify-ai-readiness.mjs",
     "check:i18n": "node scripts/verify-i18n-gate.mjs",
     "check:motion": "node scripts/verify-motion-hydration.mjs",
@@ -17,6 +18,10 @@
     "check:kb": "node scripts/verify-kb.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource-variable/syne": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "framer-motion": "^11.18.2",
     "fumadocs-core": "^16.15.4",
     "fumadocs-mdx": "^15.4.0",

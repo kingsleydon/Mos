@@ -22,62 +22,29 @@ class Application: Codable, Equatable, ScrollProfile {
         didSet { Options.shared.markChanged(.application) }
     }
 
-    // 滚动域 (与按键域完全独立). 唯一存储: 覆盖项 + 是否停用; scrollMode 由二者推导
-    /// 已覆盖的滚动设定项; 未覆盖的设定项沿用全局配置. 停用时保留为草稿, 恢复后继续生效
+    // 滚动域 (与按键域完全独立). 模式与覆盖项各自存储, 切换模式不改动覆盖项草稿
+    var scrollMode: ScrollAppPolicyMode = .inherit {
+        didSet { Options.shared.markChanged(.application) }
+    }
+    /// custom 模式下单独覆盖的滚动设定项; 未覆盖的设定项沿用全局配置
     var overrides: Set<ScrollSetting> = [] {
         didSet { Options.shared.markChanged(.application) }
-    }
-    var scrollDisabled = false {
-        didSet { Options.shared.markChanged(.application) }
-    }
-    /// 上游 v2 的整体模式: 停用 → disabled; 无覆盖项 → inherit; 有覆盖项 → custom
-    var scrollMode: ScrollAppPolicyMode {
-        get { scrollDisabled ? .disabled : (overrides.isEmpty ? .inherit : .custom) }
-        set {
-            scrollDisabled = newValue == .disabled
-            switch newValue {
-            case .inherit:
-                overrides = []
-            case .custom where overrides.isEmpty:
-                // 整体切换为自定义 = 覆盖全部设定项 (与上游 Copy-on-Fork 语义一致)
-                overrides = supportedSettings
-            case .custom, .disabled:
-                break
-            }
-        }
     }
     var supportedSettings: Set<ScrollSetting> {
         return Set(ScrollSetting.allCases)
     }
     var activeOverrides: Set<ScrollSetting> {
-        return scrollDisabled ? [] : overrides
+        return scrollMode == .custom ? overrides : []
     }
-    /// 界面的 "在此应用中启用 Mos" 开关: 读取滚动是否停用 (界面只配置滚动);
-    /// 关闭时滚动与按键一并停用, 重新启用时按键恢复为继承 (有独立绑定时为自定义)
-    var disabled: Bool {
-        get { scrollDisabled }
-        set {
-            scrollDisabled = newValue
-            if newValue {
-                buttonMode = .disabled
-            } else if buttonMode == .disabled {
-                let hasBindings = !buttons.binding.isEmpty || !preservedUnknownButtonBindings.isEmpty
-                buttonMode = hasBindings ? .custom : .inherit
-            }
-        }
+    var isEditable: Bool {
+        return scrollMode == .custom
     }
 
-    /// 由整体模式与记录的覆盖项得出覆盖集 (init / 解码 / CLI 共用):
-    /// inherit 无覆盖; custom 未记录覆盖项 (上游/旧版整体自定义) 即覆盖全部; disabled 保留草稿
-    static func normalizedOverrides(mode: ScrollAppPolicyMode, recorded: Set<ScrollSetting>?) -> Set<ScrollSetting> {
-        switch mode {
-        case .inherit: return []
-        case .custom: return (recorded?.isEmpty ?? true) ? Set(ScrollSetting.allCases) : recorded!
-        case .disabled: return recorded ?? []
-        }
+    /// 未记录覆盖项的条目 (上游 / 旧版只有整体模式) 如何解读: custom 即覆盖全部, 其余无覆盖
+    static func decodedOverrides(mode: ScrollAppPolicyMode, recorded: Set<ScrollSetting>?) -> Set<ScrollSetting> {
+        return recorded ?? (mode == .custom ? Set(ScrollSetting.allCases) : [])
     }
-    /// 仅在开启滚动白名单 (Options.shared.application.allowlist == true) 时生效:
-    /// 决定该应用是否命中滚动白名单, 防止新增纯按键应用条目误开启滚动处理.
+
     var includedInScrollAllowlist: Bool = true {
         didSet { Options.shared.markChanged(.application) }
     }
@@ -95,6 +62,29 @@ class Application: Codable, Equatable, ScrollProfile {
 
     /// 单应用维度保留的未来版本未知按钮绑定 (非 Codable 瞬态缓存, encode 时按原相对位置合回).
     var preservedUnknownButtonBindings: [PreservedUnknownItem] = []
+
+    /// 单应用维度保留的未来版本顶层未知字段 (降级回写时不丢失高版本扩展字段).
+    var preservedExtraFields: [String: OptionsCodec.RawJSONValue] = [:]
+
+    /// 单应用 buttons 容器内保留的未来版本未知字段 (除 `binding` 外的扩展字段).
+    var preservedButtonsExtraFields: [String: OptionsCodec.RawJSONValue] = [:]
+
+    private struct DynamicCodingKey: CodingKey {
+        let stringValue: String
+        let intValue: Int?
+        init?(stringValue: String) {
+            self.stringValue = stringValue
+            self.intValue = nil
+        }
+        init?(intValue: Int) {
+            self.stringValue = String(intValue)
+            self.intValue = intValue
+        }
+        init(_ raw: String) {
+            self.stringValue = raw
+            self.intValue = nil
+        }
+    }
 
     /// 滚动域继承开关兼容桥接 (不影响 buttonMode).
     var inherit: Bool {
@@ -125,6 +115,7 @@ class Application: Codable, Equatable, ScrollProfile {
         bundleIdentifier: String? = nil,
         scroll: OPTIONS_SCROLL_DEFAULT? = nil,
         scrollMode: ScrollAppPolicyMode = .inherit,
+        overrides: Set<ScrollSetting> = Set(ScrollSetting.allCases),
         includedInScrollAllowlist: Bool = true,
         buttons: OPTIONS_BUTTONS_DEFAULT? = nil,
         buttonMode: ButtonAppPolicyMode = .inherit
@@ -132,9 +123,8 @@ class Application: Codable, Equatable, ScrollProfile {
         self.schemaVersion = OptionsSchemaVersion.current
         self.path = path
         self.bundleIdentifier = bundleIdentifier
-        self.scrollDisabled = scrollMode == .disabled
-        // designated init 内赋值不触发 didSet: 整体自定义 = 覆盖全部设定项
-        self.overrides = Application.normalizedOverrides(mode: scrollMode, recorded: nil)
+        self.scrollMode = scrollMode
+        self.overrides = overrides
         self.includedInScrollAllowlist = includedInScrollAllowlist
         self.scroll = scroll?.clone() ?? OPTIONS_SCROLL_DEFAULT()
         self.buttonMode = buttonMode
@@ -152,35 +142,62 @@ class Application: Codable, Equatable, ScrollProfile {
         displayName = try container.decodeIfPresent(String.self, forKey: .displayName) ?? ""
 
         // 滚动域: 优先读取 v2 scrollMode; 缺失时按 v1 inherit 布尔 / kingsley fork disabled 映射
-        var mode: ScrollAppPolicyMode
         if let explicitScrollMode = try container.decodeIfPresent(ScrollAppPolicyMode.self, forKey: .scrollMode) {
-            mode = explicitScrollMode
+            scrollMode = explicitScrollMode
         } else {
             let legacyInherit = try container.decodeIfPresent(Bool.self, forKey: .inherit) ?? true
-            mode = legacyInherit ? .inherit : .custom
+            scrollMode = legacyInherit ? .inherit : .custom
         }
         let legacyForkDisabled = try container.decodeIfPresent(Bool.self, forKey: .legacyForkDisabled) ?? false
         if legacyForkDisabled && !container.contains(.scrollMode) {
-            mode = .disabled
+            scrollMode = .disabled
         }
-        scrollDisabled = mode == .disabled
         includedInScrollAllowlist = try container.decodeIfPresent(Bool.self, forKey: .includedInScrollAllowlist) ?? true
         scroll = try container.decodeIfPresent(OPTIONS_SCROLL_DEFAULT.self, forKey: .scroll) ?? OPTIONS_SCROLL_DEFAULT()
         // 覆盖项: 新版按设定项记录; 旧版/上游只有整体模式
         let recordedOverrides = (try container.decodeIfPresent([String].self, forKey: .overrides))
             .map { Set($0.compactMap { ScrollSetting(rawValue: $0) }) }
-        overrides = Application.normalizedOverrides(mode: mode, recorded: recordedOverrides)
+        overrides = Application.decodedOverrides(mode: scrollMode, recorded: recordedOverrides)
+
+        // 保留顶层未来版本未知字段, 降级回写时无损合回
+        let knownTopLevelKeys: Set<String> = [
+            CodingKeys.schemaVersion.rawValue,
+            CodingKeys.path.rawValue,
+            CodingKeys.bundleIdentifier.rawValue,
+            CodingKeys.displayName.rawValue,
+            CodingKeys.inherit.rawValue,
+            CodingKeys.scrollMode.rawValue,
+            CodingKeys.overrides.rawValue,
+            CodingKeys.legacyForkDisabled.rawValue,
+            CodingKeys.includedInScrollAllowlist.rawValue,
+            CodingKeys.scroll.rawValue,
+            CodingKeys.buttonMode.rawValue,
+            CodingKeys.buttons.rawValue,
+        ]
+        var extraTopLevel: [String: OptionsCodec.RawJSONValue] = [:]
+        if let dynamicContainer = try? decoder.container(keyedBy: DynamicCodingKey.self) {
+            for key in dynamicContainer.allKeys where !knownTopLevelKeys.contains(key.stringValue) {
+                if let rawValue = try? dynamicContainer.decode(OptionsCodec.RawJSONValue.self, forKey: key) {
+                    extraTopLevel[key.stringValue] = rawValue
+                }
+            }
+        }
+        preservedExtraFields = extraTopLevel
 
         // 按键域: 使用 RawJSONValue 逐条容错解码 buttons.binding, 防止单条未知/损坏绑定导致整应用或整表清空
         let explicitButtonMode = try container.decodeIfPresent(ButtonAppPolicyMode.self, forKey: .buttonMode)
         var decodedBindings: [ButtonBinding] = []
         var decodedUnknowns: [PreservedUnknownItem] = []
+        var extraButtonsFields: [String: OptionsCodec.RawJSONValue] = [:]
         var hasExplicitButtonsObject = false
 
         if container.contains(.buttons) {
             let rawButtons = try container.decodeIfPresent(OptionsCodec.RawJSONValue.self, forKey: .buttons)
             if let rawButtons, case let .object(buttonsObject) = rawButtons {
                 hasExplicitButtonsObject = true
+                for (key, value) in buttonsObject where key != "binding" {
+                    extraButtonsFields[key] = value
+                }
                 if let rawBindingValue = buttonsObject["binding"] {
                     if case let .array(rawBindingArray) = rawBindingValue {
                         let foundationArray = rawBindingArray.map { $0.toFoundationObject() }
@@ -194,6 +211,7 @@ class Application: Codable, Equatable, ScrollProfile {
 
         buttons = OPTIONS_BUTTONS_DEFAULT(binding: decodedBindings)
         preservedUnknownButtonBindings = decodedUnknowns
+        preservedButtonsExtraFields = extraButtonsFields
 
         if let explicitButtonMode {
             buttonMode = explicitButtonMode
@@ -212,6 +230,14 @@ class Application: Codable, Equatable, ScrollProfile {
     }
 
     func encode(to encoder: Encoder) throws {
+        // 先写出未来版本顶层未知字段, 随后以已知字段覆写权威值
+        if !preservedExtraFields.isEmpty {
+            var dynamicContainer = encoder.container(keyedBy: DynamicCodingKey.self)
+            for (key, value) in preservedExtraFields {
+                try dynamicContainer.encode(value, forKey: DynamicCodingKey(key))
+            }
+        }
+
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(max(schemaVersion, OptionsSchemaVersion.current), forKey: .schemaVersion)
         try container.encode(path, forKey: .path)
@@ -227,13 +253,15 @@ class Application: Codable, Equatable, ScrollProfile {
         try container.encode(persistedScroll(), forKey: .scroll)
         try container.encode(buttonMode, forKey: .buttonMode)
 
-        // 按原索引合并未知按钮绑定写回
+        // 按原索引合并未知按钮绑定与 buttons 未来版本额外字段写回
         let mergedBindingsArray = try OptionsCodec.mergedButtonBindingJSONArray(
             buttons.binding,
             mergingIndexedUnknowns: preservedUnknownButtonBindings
         )
         if let rawBindings = OptionsCodec.RawJSONValue(foundationObject: mergedBindingsArray) {
-            let rawButtonsObject = OptionsCodec.RawJSONValue.object(["binding": rawBindings])
+            var rawButtonsDict = preservedButtonsExtraFields
+            rawButtonsDict["binding"] = rawBindings
+            let rawButtonsObject = OptionsCodec.RawJSONValue.object(rawButtonsDict)
             try container.encode(rawButtonsObject, forKey: .buttons)
         } else {
             try container.encode(buttons, forKey: .buttons)
@@ -302,7 +330,7 @@ extension Application {
     /// 滚动热键: 覆盖时取应用自身配置, 否则跟随全局; 停用时无热键
     func scrollHotkey(_ setting: ScrollSetting) -> ScrollHotkey? {
         if scrollMode == .disabled { return nil }
-        let source = isOverridden(setting) ? scroll : Options.shared.scroll
+        let source = activeOverrides.contains(setting) ? scroll : Options.shared.scroll
         switch setting {
         case .dash: return source.dash
         case .toggle: return source.toggle
@@ -325,7 +353,7 @@ extension Application {
     }
 }
 
-private extension Application {
+extension Application {
     /// 持久化快照: custom 时未覆盖的设定项取当前全局值 (只认整体模式的读取方只在 custom 时读取 scroll);
     /// inherit / disabled 原样保留草稿
     func persistedScroll() -> OPTIONS_SCROLL_DEFAULT {

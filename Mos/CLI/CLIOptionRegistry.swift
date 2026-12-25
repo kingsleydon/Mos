@@ -122,7 +122,7 @@ enum CLIOptionRegistry {
                    help: "Per-app scrolling policy: inherit, custom, or disabled (independent of buttonMode)", storage: nil),
         CLISetting(keyPath: "overrides", kind: .scrollSettings, scope: .perApp, nullable: false, range: nil,
                    allowedValues: ScrollSetting.allCases.map(\.rawValue),
-                   help: "Scroll settings this app overrides (others follow the global settings), e.g. [\"speed\",\"step\"]; [] inherits everything. Values come from scroll.*; setting a scroll.* field of an app that already overrides some settings adds that setting", storage: nil),
+                   help: "Scroll settings this app overrides when scrollMode is custom (others follow the global settings), e.g. [\"speed\",\"step\"]. Values come from scroll.*; setting a scroll.* field adds its setting", storage: nil),
         CLISetting(keyPath: "includedInScrollAllowlist", kind: .bool, scope: .perApp, nullable: false, range: nil,
                    help: "Include this application in scroll allowlist matching when application.allowlist is true", storage: nil),
         CLISetting(keyPath: "buttonMode", kind: .string, scope: .perApp, nullable: false, range: nil,

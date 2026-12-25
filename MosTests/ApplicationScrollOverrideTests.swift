@@ -3,7 +3,7 @@
 //  MosTests
 //
 //  例外应用按设定项继承: 默认完整继承, 单独覆盖的设定项不受全局变化影响;
-//  scrollMode 与覆盖项同步; 与上游 v2 (整体 custom) / 旧版数据的读写兼容
+//  切换 scrollMode 保留覆盖项草稿; 与上游 v2 (整体 custom) / 旧版数据的读写兼容
 //
 
 import Cocoa
@@ -29,8 +29,8 @@ final class ApplicationScrollOverrideTests: XCTestCase {
         super.tearDown()
     }
 
-    private func makeApplication(_ mode: ScrollAppPolicyMode = .inherit) -> Application {
-        return Application(path: "/Applications/OverrideTest.app", scrollMode: mode)
+    private func makeApplication(_ mode: ScrollAppPolicyMode = .custom) -> Application {
+        return Application(path: "/Applications/OverrideTest.app", scrollMode: mode, overrides: [])
     }
 
     private func decode(_ json: String) throws -> Application {
@@ -72,63 +72,47 @@ final class ApplicationScrollOverrideTests: XCTestCase {
         XCTAssertFalse(application.isSmooth(false))
     }
 
-    // MARK: - scrollMode 同步
+    // MARK: - scrollMode 与覆盖项草稿
 
-    func testOverridesDriveScrollMode() {
+    func testCustomModeWithoutOverridesFollowsGlobal() {
         let application = makeApplication()
-        application.beginOverriding([.reverse])
+        Options.shared.scroll.speed = 7
         XCTAssertEqual(application.scrollMode, .custom)
-        application.inherit([.reverse])
-        XCTAssertEqual(application.scrollMode, .inherit)
-        XCTAssertTrue(application.overrides.isEmpty)
+        XCTAssertEqual(application.getSpeed(), 7)
     }
 
-    func testWholeCustomModeOverridesEverySetting() {
-        let application = makeApplication()
-        application.scrollMode = .custom
-        XCTAssertEqual(application.overrides, Set(ScrollSetting.allCases))
-        application.scrollMode = .inherit
-        XCTAssertTrue(application.overrides.isEmpty)
-    }
-
-    func testDisablingKeepsOverridesAsDraft() {
+    func testSwitchingModesKeepsOverridesAsDraft() {
         let application = makeApplication()
         application.beginOverriding([.speed])
-        application.scrollMode = .disabled
-        XCTAssertEqual(application.overrides, [.speed])
-        application.inherit([.speed])
-        XCTAssertEqual(application.scrollMode, .disabled, "editing overrides never re-enables a disabled app")
+        application.scroll.speed = 8
+        for mode in [ScrollAppPolicyMode.inherit, .disabled] {
+            application.scrollMode = mode
+            XCTAssertEqual(application.overrides, [.speed])
+            XCTAssertTrue(application.activeOverrides.isEmpty)
+            XCTAssertNotEqual(application.getSpeed(), 8, "the draft is not in effect outside custom mode")
+            XCTAssertFalse(application.isEditable)
+        }
+        application.scrollMode = .custom
+        XCTAssertEqual(application.getSpeed(), 8)
     }
 
-    func testEnabledSwitchTurnsScrollingAndButtonsOffTogether() {
-        let application = Application(path: "/Applications/Off.app")
-        application.overrides = [.speed]
-        application.disabled = true
-        XCTAssertEqual(application.scrollMode, .disabled)
-        XCTAssertEqual(application.buttonMode, .disabled)
-        XCTAssertTrue(application.activeOverrides.isEmpty)
-        XCTAssertEqual(application.overrides, [.speed], "overrides stay as a draft while Mos is off")
-
-        application.disabled = false
-        XCTAssertEqual(application.scrollMode, .custom)
-        XCTAssertEqual(application.buttonMode, .inherit, "buttons without their own bindings go back to following global")
+    func testDraftSurvivesPersistenceWhileInherited() throws {
+        let application = makeApplication()
+        application.beginOverriding([.speed])
+        application.scroll.speed = 8
+        application.scrollMode = .inherit
+        let restored = try JSONDecoder().decode(Application.self, from: JSONEncoder().encode(application))
+        XCTAssertEqual(restored.scrollMode, .inherit)
+        restored.scrollMode = .custom
+        XCTAssertEqual(restored.overrides, [.speed])
+        XCTAssertEqual(restored.getSpeed(), 8)
     }
 
-    func testEnablingRestoresCustomButtonsWhenBindingsExist() {
-        let application = Application(path: "/Applications/Off.app")
-        application.buttons = OPTIONS_BUTTONS_DEFAULT(binding: [ButtonBinding(triggerEvent: RecordedEvent(type: .mouse, code: 3, modifiers: 0, deviceFilter: nil), systemShortcutName: "copy", isEnabled: true)])
-        application.disabled = true
-        application.disabled = false
-        XCTAssertEqual(application.buttonMode, .custom)
-    }
-
-    func testEnablingLeavesNonDisabledButtonModeAlone() {
-        let application = Application(path: "/Applications/Off.app")
-        application.scrollMode = .disabled  // e.g. from the CLI, buttons untouched
-        application.buttonMode = .custom
-        application.disabled = false
-        XCTAssertEqual(application.scrollMode, .inherit)
-        XCTAssertEqual(application.buttonMode, .custom)
+    func testKnownKeysAreNotPreservedAsUnknownFields() throws {
+        let application = try decode("""
+        {"path":"/Applications/Forked.app","disabled":true,"overrides":["speed"],"futureKey":1}
+        """)
+        XCTAssertEqual(Set(application.preservedExtraFields.keys), ["futureKey"])
     }
 
     func testEditingBackToGlobalValueRestoresInheritance() {
@@ -140,7 +124,7 @@ final class ApplicationScrollOverrideTests: XCTestCase {
         application.scroll.step = Options.shared.scroll.step
         application.inheritSettingsMatchingGlobal([.step])
         XCTAssertTrue(application.overrides.isEmpty)
-        XCTAssertEqual(application.scrollMode, .inherit)
+        XCTAssertEqual(application.scrollMode, .custom)
     }
 
     // MARK: - 持久化兼容
@@ -195,19 +179,25 @@ final class ApplicationScrollOverrideTests: XCTestCase {
         XCTAssertEqual(dict["overrides"] as? [String], ["speed", "step"])
     }
 
-    func testCLIScrollEditLeavesInheritEntryInherited() {
+    func testCLIScrollEditKeepsInheritMode() {
         var dict: [String: Any] = ["path": "/Applications/CLI.app", "scrollMode": "inherit", "overrides": [String]()]
         CLIAppEntryEditor.apply(12.0, keyPath: "scroll.step", to: &dict)
-        XCTAssertEqual(dict["overrides"] as? [String], [])
+        XCTAssertEqual(dict["overrides"] as? [String], ["step"])
+        XCTAssertEqual(dict["scrollMode"] as? String, "inherit")
     }
 
-    func testCLIInheritClearsOverrides() {
-        var dict: [String: Any] = ["path": "/Applications/CLI.app", "scrollMode": "custom", "overrides": ["speed"]]
-        CLIAppEntryEditor.apply("inherit", keyPath: "scrollMode", to: &dict)
-        XCTAssertEqual(dict["overrides"] as? [String], [])
+    func testCLIModeSwitchKeepsOverrides() {
+        var partial: [String: Any] = ["path": "/Applications/CLI.app", "scrollMode": "custom", "overrides": ["speed"]]
+        CLIAppEntryEditor.apply("inherit", keyPath: "scrollMode", to: &partial)
+        XCTAssertEqual(partial["overrides"] as? [String], ["speed"])
+
+        // 上游写入的 custom 条目没有 overrides 键: 切换前写实为全部覆盖
+        var whole: [String: Any] = ["path": "/Applications/CLI.app", "scrollMode": "custom"]
+        CLIAppEntryEditor.apply("disabled", keyPath: "scrollMode", to: &whole)
+        XCTAssertEqual((whole["overrides"] as? [String])?.count, ScrollSetting.allCases.count)
     }
 
-    func testCLIOverridesSettingValidatesAndSyncsScrollMode() throws {
+    func testCLIOverridesSettingValidatesNames() throws {
         guard case let .success(canonical) = CLIAppEntryEditor.validate(.json(["step", "speed", "step"]), keyPath: "overrides") else {
             return XCTFail("overrides should accept setting names")
         }
@@ -216,15 +206,11 @@ final class ApplicationScrollOverrideTests: XCTestCase {
             XCTFail("unknown setting names must be rejected")
         }
 
-        var dict: [String: Any] = ["path": "/Applications/CLI.app", "scrollMode": "inherit"]
+        var dict: [String: Any] = ["path": "/Applications/CLI.app", "scrollMode": "custom"]
         CLIAppEntryEditor.apply(canonical, keyPath: "overrides", to: &dict)
-        XCTAssertEqual(dict["scrollMode"] as? String, "custom")
         let application = try CLIAppEntryEditor.decodeEntry(dict).get()
         XCTAssertEqual(application.overrides, [.speed, .step])
-
-        CLIAppEntryEditor.apply([String](), keyPath: "overrides", to: &dict)
-        XCTAssertEqual(dict["scrollMode"] as? String, "inherit")
-        XCTAssertEqual(CLIAppEntryEditor.extract("overrides", from: dict) as? [String], [])
+        XCTAssertEqual(CLIAppEntryEditor.extract("overrides", from: dict) as? [String], ["speed", "step"])
     }
 
     func testCLIExtractReportsWholeCustomEntryAsAllSettings() {

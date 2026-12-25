@@ -32,7 +32,7 @@ extension ScrollOptionsContextProviding {
             body(Options.shared.scroll)
             return
         }
-        guard settings.isSubset(of: profile.supportedSettings) else { return }
+        guard settings.allSatisfy(isSettingEditable) else { return }
         profile.beginOverriding(settings)
         body(profile.scroll)
         profile.inheritSettingsMatchingGlobal(settings)
@@ -40,7 +40,16 @@ extension ScrollOptionsContextProviding {
 
     func isSettingEditable(_ setting: ScrollSetting) -> Bool {
         guard let profile = currentScrollProfile else { return true }
-        return !profile.disabled && profile.supportedSettings.contains(setting)
+        return profile.isEditable && profile.supportedSettings.contains(setting)
+    }
+
+    /// 全局配置, custom 应用与启用的设备可编辑; 跟随全局或停用时只读
+    func isTargetApplicationScrollEditable() -> Bool {
+        return currentScrollProfile?.isEditable ?? true
+    }
+
+    func isTargetApplicationScrollDisabled() -> Bool {
+        return currentTargetApplication?.scrollMode == .disabled || currentTargetDevice?.disabled == true
     }
 
     func updateSmoothDependentControl(_ control: NSButton?, isOn: Bool) {

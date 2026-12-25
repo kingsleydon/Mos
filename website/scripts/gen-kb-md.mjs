@@ -82,14 +82,65 @@ function schemaMarkdown() {
   return lines.join("\n");
 }
 
+// ---------- 图表组件 → 纯文本图示 (供 .md 镜像与 llms-full.txt 使用) ----------
+
+function diagramMarkdown(name, lang) {
+  const zh = lang === "zh";
+  if (name === "ScrollPipelineDiagram") {
+    return zh
+      ? [
+          "```text",
+          "标准路径: 滚动输入源 -> Annotated Session Tap (附带目标 PID) -> 设备分流与分应用规则",
+          "            ├─ 触控板 / Magic Mouse / 远程已平滑 -> 原生原样放行",
+          "            └─ 鼠标滚轮 -> 缓冲 · CVDisplayLink 逐帧 Lerp · 峰值滤波 -> CGEventPostToPid 定向投递",
+          "按需适配器 (如 iPhone 镜像): Session Tap 窗口闸门 -> 复用插值核心 -> CoreHID 虚拟触控板 Phased 输出",
+          "```",
+        ].join("\n")
+      : [
+          "```text",
+          "Standard path: Scroll Input -> Annotated Session Tap (target PID) -> Device Gate & App Policy",
+          "                 ├─ Trackpad / Magic Mouse / Remote smoothed -> Native passthrough",
+          "                 └─ Mouse wheel -> Buffer · CVDisplayLink Lerp · Peak filter -> CGEventPostToPid",
+          "On-demand adapter (e.g. iPhone Mirroring): Session Tap Gate -> Shared Lerp Core -> CoreHID Virtual Trackpad Sink",
+          "```",
+        ].join("\n");
+  }
+  if (name === "DeviceRoutingDiagram") {
+    return zh
+      ? [
+          "```text",
+          "1. 含 Mos 合成标记? -> 是: 立即跳过 (防循环) | 否 -> 2",
+          "2. 触控板阶段/计数 ≠ 0 且非罗技后台进程? -> 是: 原样放行 (触控板/Magic Mouse) | 否 -> 3",
+          "3. 远程桌面来源且 isContinuous=1? -> 是: 原样放行 (防双重平滑) | 否 -> 进入鼠标处理管线",
+          "```",
+        ].join("\n")
+      : [
+          "```text",
+          "1. Mos synthetic marker? -> Yes: bypass (prevent loop) | No -> 2",
+          "2. Trackpad phase/count != 0 and not Logi daemon? -> Yes: native passthrough | No -> 3",
+          "3. Remote desktop source with isContinuous=1? -> Yes: pass through (avoid double smoothing) | No -> Mouse pipeline",
+          "```",
+        ].join("\n");
+  }
+  if (name === "LerpCurveDiagram") {
+    return zh
+      ? "> 图示：每帧滚动位移曲线 —— 原始滚轮在 5–10Hz 下呈离散脉冲；Mos 同步 60/120Hz 刷新率做 Lerp + 峰值滤波，起步柔和、同向滚轮可在滑行中无缝累加、反向时立刻清空缓冲并跨过零轴切入负区间。"
+      : "> Diagram: Per-frame scroll delta — raw wheel input fires discrete 5–10Hz impulses; Mos runs display-synced 60/120Hz Lerp + peak filtering for a soft onset, seamless mid-flight stacking, and an immediate zero-crossing into the negative zone on reversal.";
+  }
+  return "";
+}
+
 // ---------- MDX → Markdown ----------
 
-function transform(body) {
+function transform(body, lang) {
   let text = body
     // 剔除 MDX 注释 (例如暂隐藏的未发布 CLI 区块)
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
     .replace(/^import .*$/gm, "")
     .replace(/<CLISchemaReference[^>]*\/>/g, () => schemaMarkdown())
+    .replace(/<(ScrollPipelineDiagram|DeviceRoutingDiagram|LerpCurveDiagram)[^>]*\/>/g, (_, name) =>
+      diagramMarkdown(name, lang),
+    )
     // 单行 <Callout>text</Callout>
     .replace(/<Callout[^>]*>([^\n<]*)<\/Callout>/g, "> $1");
   // 多行 Callout → blockquote
@@ -118,22 +169,16 @@ function transform(body) {
 
 // ---------- 生成 ----------
 
-// 正式版尚未发布 CLI 功能前, 与 website/lib/kb/source.ts 同步隐藏 CLI 相关文档 (保留源文件不删除)
-const HIDDEN_KB_PREFIXES = ["cli/", "tips/provisioning"];
-
 const pages = [];
 for (const file of walk(contentDir)) {
   if (file.endsWith("meta.json")) continue;
   const relative = file.slice(contentDir.length + 1);
-  if (HIDDEN_KB_PREFIXES.some((prefix) => relative === prefix || relative.startsWith(prefix))) {
-    continue;
-  }
   const lang = relative.endsWith(".zh.mdx") ? "zh" : "en";
   const stem = relative.replace(/\.zh\.mdx$/, "").replace(/\.mdx$/, "");
   const slugs = stem.split("/").filter((part) => part !== "index");
   const { data, body } = parseFrontmatter(readFileSync(file, "utf8"));
   const url = `/kb/${[lang, ...slugs].join("/")}`;
-  const markdown = `# ${data.title ?? slugs.join("/")}\n\n${data.description ? data.description + "\n\n" : ""}${transform(body)}\n`;
+  const markdown = `# ${data.title ?? slugs.join("/")}\n\n${data.description ? data.description + "\n\n" : ""}${transform(body, lang)}\n`;
   const target = join(outDir, ...`kb/${[lang, ...slugs].join("/")}`.split("/")) + ".md";
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, markdown);

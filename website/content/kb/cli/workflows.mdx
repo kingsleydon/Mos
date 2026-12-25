@@ -27,20 +27,23 @@ The reply echoes the effective values; a mismatch is immediately visible. With M
 
 ## Per-app profiles from the terminal
 
-The terminal configures per-app scrolling behavior directly:
+The terminal configures per-app scrolling and button policies directly:
 
 ```bash
-# Safari keeps native scrolling
-mos app add /Applications/Safari.app inherit=false scroll.smooth=false
+# Safari keeps native scrolling while inheriting global buttons
+mos app add /Applications/Safari.app scrollMode=custom scroll.smooth=false
+
+# Disable button remapping for Terminal without touching its scroll rule
+mos app add /System/Applications/Utilities/Terminal.app buttonMode=disabled
 
 # inspect and adjust later
 mos app list
-mos app get /Applications/Safari.app inherit scroll.smooth
+mos app get /Applications/Safari.app scrollMode scroll.smooth buttonMode
 mos app set /Applications/Safari.app scroll.speed=2
 mos app remove /Applications/Safari.app
 ```
 
-`inherit=false` switches the entry to its own `scroll.*` values in place of the global settings.
+`scrollMode` and `buttonMode` are independent (`inherit`, `custom`, or `disabled`). Switching a mode away from `custom` preserves the app's saved draft.
 
 ## Clearing a hotkey
 
@@ -78,3 +81,16 @@ mos --live set scroll.smooth=false
 ```
 
 Exit code 3 indicates the app is offline; start Mos and retry.
+
+## Collecting sanitized diagnostics
+
+Diagnostic capture is off by default for zero runtime overhead and must be enabled first in **Mos Preferences → General → Agent Integration** (**Allow Diagnostic Capture**):
+
+```bash
+mos --json debug status
+mos --json debug doctor
+mos --json debug capture --seconds 8 --scope scroll
+mos --json debug off
+```
+
+See [AI-Assisted Diagnostics & Bug Reports](/kb/en/troubleshooting/ai-diagnostics/) for the short prompt that lets your AI agent guide the process and draft a GitHub issue.

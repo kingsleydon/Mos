@@ -124,17 +124,13 @@ protocol ScrollProfile: AnyObject {
     var scroll: OPTIONS_SCROLL_DEFAULT { get set }
     var overrides: Set<ScrollSetting> { get set }
     var supportedSettings: Set<ScrollSetting> { get }
-    /// 在此应用 / 设备上关闭 Mos; 停用时 overrides 作为草稿保留, 界面只读
-    var disabled: Bool { get set }
-    /// 当前生效的覆盖项: 停用时为空
+    /// 界面能否修改设定项
+    var isEditable: Bool { get }
+    /// 当前生效的覆盖项; 本层未启用覆盖时为空, overrides 作为草稿保留
     var activeOverrides: Set<ScrollSetting> { get }
 }
 
 extension ScrollProfile {
-    func isOverridden(_ setting: ScrollSetting) -> Bool {
-        return overrides.contains(setting)
-    }
-
     /// 本层与全局合并后的生效值 (仅本层, 不含其他覆盖层)
     func effectiveValues() -> ScrollValues {
         var values = Options.shared.scroll.values
@@ -189,9 +185,9 @@ enum ScrollPolicyResolver {
 
     /// 把覆盖层的覆盖项合并到 values (热路径: 不分配)
     static func merge(_ layer: ScrollProfile?, into values: inout ScrollValues) {
-        guard let layer = layer, !layer.overrides.isEmpty else { return }
+        guard let overrides = layer?.activeOverrides, !overrides.isEmpty, let layer = layer else { return }
         let layerValues = layer.scroll.values
-        for setting in layer.overrides {
+        for setting in overrides {
             setting.merge(from: layerValues, into: &values)
         }
     }

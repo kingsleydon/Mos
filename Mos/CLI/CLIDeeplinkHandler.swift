@@ -229,7 +229,7 @@ enum CLIDeeplinkHandler {
             let applications = Options.shared.application.applications
             let existing = applications.get(by: path)
             guard var dict = (existing.flatMap { CLIAppEntryEditor.encodeEntry($0) })
-                    ?? CLIAppEntryEditor.encodeEntry(Application(path: path, scroll: Options.shared.scroll)) else {
+                    ?? CLIAppEntryEditor.encodeEntry(Application(path: path, scroll: Options.shared.scroll, overrides: [])) else {
                 return "Failed to encode application entry."
             }
             for entry in assignments {

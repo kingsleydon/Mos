@@ -37,23 +37,12 @@ enum CLIAppEntryEditor {
             return
         }
         if keyPath == "scrollMode", let mode = canonical as? String {
+            // 未记录覆盖项的 custom 条目视为覆盖全部: 切换模式前写实, 保留为草稿
+            if dict["overrides"] == nil, extract("scrollMode", from: dict) as? String == ScrollAppPolicyMode.custom.rawValue {
+                dict["overrides"] = extract("overrides", from: dict)
+            }
             dict["scrollMode"] = mode
             dict["inherit"] = (mode == ScrollAppPolicyMode.inherit.rawValue)
-            // inherit 即无覆盖项; custom 且无覆盖项时解码为覆盖全部设定项
-            if mode == ScrollAppPolicyMode.inherit.rawValue {
-                dict["overrides"] = [String]()
-            }
-            return
-        }
-        if keyPath == "overrides", let names = canonical as? [String] {
-            dict["overrides"] = names
-            // 覆盖项决定 scrollMode (停用状态保持停用, 覆盖项作为草稿保留)
-            let mode = extract("scrollMode", from: dict) as? String
-            if mode != ScrollAppPolicyMode.disabled.rawValue {
-                let synced: ScrollAppPolicyMode = names.isEmpty ? .inherit : .custom
-                dict["scrollMode"] = synced.rawValue
-                dict["inherit"] = (synced == .inherit)
-            }
             return
         }
         if keyPath.hasPrefix("scroll.") {
@@ -61,10 +50,9 @@ enum CLIAppEntryEditor {
             var scroll = dict["scroll"] as? [String: Any] ?? [:]
             scroll[field] = canonical
             dict["scroll"] = scroll
-            // 已按设定项覆盖的条目: 修改某项即覆盖该项 (inherit 条目仍需 scrollMode=custom 才生效)
+            // 修改某项即覆盖该项 (scrollMode=custom 时生效)
             if let setting = ScrollSetting.owning(field: field),
-               (extract("scrollMode", from: dict) as? String) != ScrollAppPolicyMode.inherit.rawValue,
-               let overrides = dict["overrides"] as? [String], !overrides.isEmpty,
+               let overrides = dict["overrides"] as? [String],
                !overrides.contains(setting.rawValue) {
                 dict["overrides"] = (overrides + [setting.rawValue]).sorted()
             }
@@ -91,7 +79,7 @@ enum CLIAppEntryEditor {
             // 与 Application 解码同一规则
             let mode = (extract("scrollMode", from: dict) as? String).flatMap(ScrollAppPolicyMode.init(rawValue:)) ?? .inherit
             let recorded = (dict["overrides"] as? [String]).map { Set($0.compactMap(ScrollSetting.init(rawValue:))) }
-            return Application.normalizedOverrides(mode: mode, recorded: recorded).map(\.rawValue).sorted()
+            return Application.decodedOverrides(mode: mode, recorded: recorded).map(\.rawValue).sorted()
         }
         if keyPath == "buttonMode" {
             if let mode = dict["buttonMode"] as? String { return mode }
@@ -237,7 +225,13 @@ enum CLIAppCommands {
                 }
             case let .offline(store):
                 store.seedIfNeeded()
-                var entries = store.readApplicationsArray()
+                var entries: [[String: Any]]
+                switch store.readApplicationsForMutation() {
+                case let .success(loaded):
+                    entries = loaded
+                case let .failure(error):
+                    return env.output.fail(.writeFailed, error: error)
+                }
                 let index = entries.firstIndex { $0["path"] as? String == path }
                 if requireExisting && index == nil {
                     return env.output.fail(.operationFailed, error: "no per-app entry for '\(path)' (use 'mos app add')")
@@ -246,13 +240,14 @@ enum CLIAppCommands {
                 if let index = index {
                     dict = entries[index]
                 } else {
-                    guard var fresh = CLIAppEntryEditor.encodeEntry(Application(path: path)) else {
+                    guard var fresh = CLIAppEntryEditor.encodeEntry(Application(path: path, overrides: [])) else {
                         return env.output.fail(.writeFailed, error: "failed to build a fresh entry")
                     }
                     // Copy-on-Fork: 新建条目先从当前全局 scroll.* 初始化, 再覆写传入的增量
                     for setting in CLIOptionRegistry.globalSettings where setting.keyPath.hasPrefix("scroll.") {
                         CLIAppEntryEditor.apply(store.readValue(for: setting), keyPath: setting.keyPath, to: &fresh)
                     }
+                    fresh["overrides"] = [String]()
                     dict = fresh
                 }
                 for (keyPath, canonical) in validated {
@@ -294,7 +289,13 @@ enum CLIAppCommands {
                     return CLICommands.fail(env: env, requestError: error)
                 }
             case let .offline(store):
-                var entries = store.readApplicationsArray()
+                var entries: [[String: Any]]
+                switch store.readApplicationsForMutation() {
+                case let .success(loaded):
+                    entries = loaded
+                case let .failure(error):
+                    return env.output.fail(.writeFailed, error: error)
+                }
                 let countBefore = entries.count
                 entries.removeAll { $0["path"] as? String == path }
                 guard entries.count < countBefore else {
@@ -347,7 +348,7 @@ enum CLIAppCommands {
         let touchedScroll = validated.contains { $0.keyPath.hasPrefix("scroll.") }
         let scrollMode = CLIAppEntryEditor.extract("scrollMode", from: entry) as? String ?? ScrollAppPolicyMode.inherit.rawValue
         if touchedScroll && scrollMode != ScrollAppPolicyMode.custom.rawValue {
-            env.output.note("note: scrollMode is '\(scrollMode)' for '\(path)'; per-app scroll.* settings only take effect for overridden settings (set 'overrides' to choose settings, or scrollMode=custom to override all)")
+            env.output.note("note: scrollMode is '\(scrollMode)' for '\(path)'; per-app scroll.* settings only take effect when scrollMode=custom (run: mos app set '\(path)' scrollMode=custom)")
         }
         let touchedButtons = validated.contains { $0.keyPath == "buttons.binding" }
         let buttonMode = CLIAppEntryEditor.extract("buttonMode", from: entry) as? String ?? ButtonAppPolicyMode.inherit.rawValue

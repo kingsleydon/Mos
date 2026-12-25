@@ -36,6 +36,9 @@ class ScrollDevice: Codable, Equatable, ScrollProfile {
     var activeOverrides: Set<ScrollSetting> {
         return disabled ? [] : overrides
     }
+    var isEditable: Bool {
+        return !disabled
+    }
 
     init(vendorID: UInt16, productID: UInt16, name: String) {
         self.vendorID = vendorID

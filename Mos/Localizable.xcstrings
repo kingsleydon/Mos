@@ -23880,6 +23880,66 @@
             "state": "translated",
             "value": "請用 mos 讀取我目前的捲動設定（步長、速度、持續時間與平滑捲動開關），結合我的日常使用習慣，幫我微調出一套更順手的平滑捲動參數，並在修改後複核結果。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mos を使って現在のスクロール設定（ステップ、速度、持続時間、スムーズスクロール）を確認し、私の使い方に合った応答性の高い設定を提案・適用して結果を検証してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mos를 사용해 현재 스크롤 설정(단계, 속도, 지속 시간, 부드러운 스크롤)을 확인하고, 제 작업 흐름에 맞는 반응성 좋은 구성을 제안·적용한 뒤 결과를 검증해 주세요."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwende mos, um meine aktuellen Scrolleinstellungen (Schrittweite, Geschwindigkeit, Dauer und flüssiges Scrollen) zu prüfen, schlage eine reaktionsschnelle Konfiguration für meinen Arbeitsablauf vor, wende die Änderungen an und überprüfe das Ergebnis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilise mos pour inspecter mes réglages de défilement actuels (pas, vitesse, durée et défilement fluide), propose une configuration réactive adaptée à mon usage, applique les changements et vérifie le résultat."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используй mos, чтобы проверить текущие настройки прокрутки (шаг, скорость, длительность и плавную прокрутку), предложи отзывчивую конфигурацию под мой рабочий процесс, примени изменения и проверь результат."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використай mos, щоб перевірити поточні налаштування прокручування (крок, швидкість, тривалість і плавне прокручування), запропонуй чутливу конфігурацію під мій робочий процес, застосуй зміни та перевір результат."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomocí mos zkontroluj mé aktuální nastavení posouvání (krok, rychlost, trvání a plynulé posouvání), navrhni svižné nastavení podle mého používání, změny použij a ověř výsledek."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χρησιμοποίησε το mos για να ελέγξεις τις τρέχουσες ρυθμίσεις κύλισης (βήμα, ταχύτητα, διάρκεια και ομαλή κύλιση), πρότεινε μια άμεση ρύθμιση για τη ροή εργασίας μου, εφάρμοσε τις αλλαγές και επαλήθευσε το αποτέλεσμα."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ mos ตรวจสอบการตั้งค่าการเลื่อนปัจจุบันของฉัน (ระยะก้าว ความเร็ว ระยะเวลา และการเลื่อนแบบนุ่มนวล) แนะนำค่าที่ตอบสนองดีเหมาะกับการใช้งาน ปรับใช้การเปลี่ยนแปลง และตรวจสอบผลลัพธ์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mevcut kaydırma ayarlarımı (adım, hız, süre ve yumuşak kaydırma) incelemek için mos’u kullan, iş akışıma uygun tepkisel bir yapılandırma öner, değişiklikleri uygula ve sonucu doğrula."
+          }
         }
       }
     },
@@ -23915,6 +23975,66 @@
             "state": "translated",
             "value": "請掃描我電腦中已安裝的常用應用程式，結合 mos 目前的應用程式例外清單，詢問我哪些應用程式需要單獨停用平滑捲動、反轉捲動方向或調整速度，確認後批次為我設定。"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac にインストールされているアプリをスキャンし、mos で現在の Mos 例外リストと比較したうえで、個別にスムーズスクロールや方向ルールを設定すべきアプリを確認し、承認後に一括設定してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에 설치된 앱을 스캔하고 mos로 현재 Mos 예외 목록과 비교한 뒤, 개별 부드러운 스크롤이나 방향 규칙이 필요한 앱을 물어보고 확인 후 일괄 설정해 주세요."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanne die auf meinem Mac installierten Apps, vergleiche sie über mos mit meiner aktuellen Mos-Ausnahmeliste, frage welche Apps eigene Regeln für flüssiges Scrollen oder die Richtung erhalten sollen und konfiguriere sie nach meiner Bestätigung im Stapel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyse les applications installées sur mon Mac, compare-les avec ma liste d’exceptions Mos actuelle via mos, demande quelles applications doivent avoir des règles personnalisées de défilement fluide ou de direction, puis configure-les par lot après ma confirmation."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просканируй установленные на моём Mac приложения, сравни их с текущим списком исключений Mos через mos, уточни, для каких приложений нужны отдельные правила плавной прокрутки или направления, и настрой их пакетно после моего подтверждения."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проскануй встановлені на моєму Mac застосунки, порівняй їх із поточним списком винятків Mos через mos, запитай, для яких застосунків потрібні окремі правила плавного прокручування чи напрямку, і пакетно налаштуй їх після мого підтвердження."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projdi aplikace nainstalované v mém Macu, porovnej je přes mos s aktuálním seznamem výjimek Mos, zeptej se, které aplikace mají mít vlastní pravidla plynulého posouvání nebo směru, a po mém potvrzení je hromadně nastav."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σάρωσε τις εγκατεστημένες εφαρμογές στο Mac μου, σύγκρινέ τες με την τρέχουσα λίστα εξαιρέσεων του Mos μέσω mos, ρώτησε ποιες εφαρμογές χρειάζονται προσαρμοσμένους κανόνες ομαλής κύλισης ή κατεύθυνσης και ρύθμισέ τες μαζικά αφού επιβεβαιώσω."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สแกนแอปที่ติดตั้งบน Mac ของฉัน เปรียบเทียบกับรายการข้อยกเว้น Mos ปัจจุบันผ่าน mos ถามว่าแอปใดควรตั้งกฎการเลื่อนแบบนุ่มนวลหรือทิศทางเฉพาะ และตั้งค่าแบบกลุ่มหลังจากฉันยืนยัน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac’imde yüklü uygulamaları tara, mos üzerinden mevcut Mos istisna listemle karşılaştır, hangi uygulamalarda özel yumuşak kaydırma veya yön kuralları olacağını sor ve onayımdan sonra toplu olarak yapılandır."
+          }
         }
       }
     },
@@ -23949,6 +24069,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "請用 mos 將我目前的完整 Mos 設定（包含全域設定與應用程式例外）匯出為 JSON 檔案儲存到桌面，並告訴我後續在新 Mac 上如何用 mos 一鍵匯入還原。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mos を使って現在の Mos の全設定（グローバル設定とアプリ別例外）をデスクトップに JSON ファイルとして書き出し、別の Mac でインポートする方法を教えてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mos를 사용해 전체 Mos 설정(전역 설정 및 앱별 예외)을 데스크탑의 JSON 파일로 내보내고, 다른 Mac에서 가져오는 방법을 알려 주세요."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwende mos, um meine gesamte Mos-Konfiguration (globale Einstellungen und App-Ausnahmen) als JSON-Datei auf meinem Schreibtisch zu exportieren, und erkläre mir, wie ich sie auf einem anderen Mac importiere."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilise mos pour exporter toute ma configuration Mos (réglages globaux et exceptions par application) dans un fichier JSON sur mon Bureau, et explique-moi comment l’importer sur un autre Mac."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используй mos, чтобы экспортировать всю мою конфигурацию Mos (глобальные настройки и исключения по приложениям) в JSON-файл на Рабочий стол, и подскажи, как импортировать её на другом Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використай mos, щоб експортувати всю мою конфігурацію Mos (глобальні налаштування та винятки для застосунків) у JSON-файл на Робочий стіл, і підкажи, як імпортувати її на іншому Mac."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomocí mos exportuj mou kompletní konfiguraci Mos (globální nastavení a výjimky pro aplikace) do souboru JSON na Ploše a napiš mi, jak ji importovat na jiném Macu."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χρησιμοποίησε το mos για να εξαγάγεις ολόκληρη τη διαμόρφωση του Mos (καθολικές ρυθμίσεις και εξαιρέσεις ανά εφαρμογή) σε αρχείο JSON στην Επιφάνεια εργασίας και πες μου πώς να την εισαγάγω σε άλλο Mac."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ mos ส่งออกการตั้งค่า Mos ทั้งหมดของฉัน (การตั้งค่าส่วนกลางและข้อยกเว้นรายแอป) เป็นไฟล์ JSON ไว้บนเดสก์ท็อป แล้วบอกวิธีนำเข้าบน Mac เครื่องอื่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm Mos yapılandırmamı (genel ayarlar ve uygulama bazlı istisnalar) Masaüstüme bir JSON dosyası olarak dışa aktarmak için mos’u kullan ve başka bir Mac’te nasıl içe aktaracağımı anlat."
           }
         }
       }
@@ -24373,6 +24553,2476 @@
         }
       }
     },
+    "app_column_scrolling": {
+      "comment": "Application table column header: Scrolling",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posouvání"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrollen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κύλιση"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrolling"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Défilement"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スクロール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스크롤"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прокрутка"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเลื่อน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydırma"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прокручування"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滚动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捲動"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捲動"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捲動"
+          }
+        }
+      }
+    },
+    "app_column_buttons": {
+      "comment": "Application table column header: Buttons",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tlačítka"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasten"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κουμπιά"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buttons"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boutons"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボタン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버튼"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопки"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปุ่ม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düğmeler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопки"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按键"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按鍵"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按鍵"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按鍵"
+          }
+        }
+      }
+    },
+    "app_policy_mode_inherit": {
+      "comment": "Per-app policy mode: inherit global settings",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Globální"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Global erben"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καθολικά"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inherit Global"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hériter du global"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グローバルを継承"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전역 설정 따르기"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как глобально"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ค่าส่วนกลาง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genelden Al"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як глобально"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继承全局"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼承全域"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼承全域"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼承全域"
+          }
+        }
+      }
+    },
+    "app_policy_mode_custom": {
+      "comment": "Per-app policy mode: custom settings for this app",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vlastní"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benutzerdefiniert"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσαρμοσμένα"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnalisé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カスタム"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 지정"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свои правила"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำหนดเอง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özel"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Власні правила"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂"
+          }
+        }
+      }
+    },
+    "app_policy_mode_disabled": {
+      "comment": "Per-app policy mode: disabled for this app",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakázáno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deaktiviert"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απενεργοποιημένο"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disabled"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無効"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비활성화"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключено"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดใช้งาน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devre Dışı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вимкнено"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "禁用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用"
+          }
+        }
+      }
+    },
+    "app_buttons_inherit_empty_title": {
+      "comment": "Empty state title when app inherits empty global button bindings",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Převzato z globálního nastavení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Globale Einstellungen werden geerbt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κληρονομεί τις καθολικές ρυθμίσεις"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inheriting Global Settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Héritage des réglages globaux"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グローバル設定を継承中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전역 설정을 따르는 중"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используются глобальные настройки"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังใช้การตั้งค่าส่วนกลาง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genel Ayarlar Kullanılıyor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використовуються глобальні налаштування"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已继承全局设定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已繼承全域設定"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已繼承全域設定"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已繼承全域設定"
+          }
+        }
+      }
+    },
+    "app_buttons_inherit_empty_subtitle": {
+      "comment": "Empty state subtitle when app inherits empty global button bindings",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Globální tlačítka zatím nejsou nastavena"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es sind noch keine globalen Tasten eingerichtet"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν έχουν ρυθμιστεί ακόμη καθολικά κουμπιά"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No global buttons are set up yet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun bouton global n’est encore configuré"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グローバルボタンはまだ設定されていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 설정된 전역 버튼이 없습니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Глобальные кнопки ещё не настроены"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้ตั้งค่าปุ่มส่วนกลาง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz genel düğme ayarlanmadı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Глобальні кнопки ще не налаштовані"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前尚未配置全局按键"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚未設定全域按鍵"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚未設定全域按鍵"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前尚未設定全域按鍵"
+          }
+        }
+      }
+    },
+    "app_buttons_disabled_title": {
+      "comment": "Empty state title when button remapping is disabled for an app",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tlačítka jsou pro tuto aplikaci zakázána"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasten sind für diese App deaktiviert"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα κουμπιά είναι απενεργοποιημένα για αυτή την εφαρμογή"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buttons are disabled for this app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les boutons sont désactivés pour cette app"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアプリではボタンが無効です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 앱에서는 버튼이 비활성화됨"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопки отключены для этого приложения"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดใช้งานปุ่มสำหรับแอปนี้แล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu uygulama için düğmeler devre dışı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопки вимкнено для цієї програми"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已为此应用禁用按键"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已為此應用程式停用按鍵"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已為此應用程式停用按鍵"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已為此應用程式停用按鍵"
+          }
+        }
+      }
+    },
+    "app_buttons_disabled_subtitle": {
+      "comment": "Empty state subtitle when button remapping is disabled for an app",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tlačítka myši a klávesnice projdou přímo do aplikace"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maus- und Tastatureingaben werden direkt an diese App durchgereicht"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα κουμπιά ποντικιού και πληκτρολογίου περνούν απευθείας στην εφαρμογή"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mouse and keyboard buttons pass through directly to this app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les boutons de souris et du clavier sont transmis directement à cette app"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マウスとキーボードの入力はこのアプリに直接渡されます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마우스와 키보드 버튼 입력이 이 앱으로 직접 전달됩니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажатия мыши и клавиатуры передаются напрямую в приложение"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปุ่มเมาส์และคีย์บอร์ดจะส่งตรงไปยังแอปนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fare ve klavye düğmeleri doğrudan bu uygulamaya iletilir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Натискання миші та клавіатури передаються напряму в цю програму"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鼠标与键盘按键将直接透传给此应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑鼠與鍵盤按鍵會直接傳遞至此應用程式"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑鼠與鍵盤按鍵會直接傳遞至此應用程式"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑鼠與鍵盤按鍵會直接傳遞至此應用程式"
+          }
+        }
+      }
+    },
+    "Diagnostic Capture": {
+      "comment": "Diagnostic capture section heading",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostic Capture"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "诊断采集"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診斷擷取"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診斷擷取"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診斷擷取"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診断キャプチャ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진단 캡처"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnoseerfassung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture de diagnostic"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сбор диагностики"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збір діагностики"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostický záznam"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καταγραφή διαγνωστικών"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเก็บข้อมูลวินิจฉัย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanılama Yakalama"
+          }
+        }
+      }
+    },
+    "Allow Diagnostic Capture": {
+      "comment": "Checkbox enabling opt-in diagnostic capture for AI agents",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Diagnostic Capture"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许诊断采集"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許診斷擷取"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許診斷擷取"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許診斷擷取"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診断キャプチャを許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진단 캡처 허용"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnoseerfassung erlauben"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser la capture de diagnostic"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить сбор диагностики"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволити збір діагностики"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povolit diagnostický záznam"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Να επιτρέπεται η καταγραφή διαγνωστικών"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุญาตให้เก็บข้อมูลวินิจฉัย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanılama Yakalamaya İzin Ver"
+          }
+        }
+      }
+    },
+    "Copy Report Prompt": {
+      "comment": "Copy short localized troubleshooting prompt button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Report Prompt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制排查 Prompt"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製排查 Prompt"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製排查 Prompt"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製排查 Prompt"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "報告用プロンプトをコピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제 보고 프롬프트 복사"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berichts-Prompt kopieren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier le prompt de rapport"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать промпт отчёта"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіювати промпт звіту"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopírovat prompt hlášení"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αντιγραφή prompt αναφοράς"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คัดลอก Prompt รายงานปัญหา"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rapor İstemini Kopyala"
+          }
+        }
+      }
+    },
+    "Off · zero overhead": {
+      "comment": "Diagnostic capture disabled status",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off · zero overhead"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关闭 · 零性能开销"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已關閉 · 零效能開銷"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已關閉 · 零效能開銷"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已關閉 · 零效能開銷"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフ · 負荷なし"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "꺼짐 · 성능 영향 없음"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus · kein Mehraufwand"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé · aucun surcoût"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выкл. · без нагрузки"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вимк. · без навантаження"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnuto · nulová režie"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανενεργό · μηδενική επιβάρυνση"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดอยู่ · ไม่มีภาระเครื่อง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalı · sıfır ek yük"
+          }
+        }
+      }
+    },
+    "On · auto-off in 15 min or on quit": {
+      "comment": "Diagnostic capture enabled status",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On · auto-off in 15 min or on quit"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已开启 · 15 分钟无操作或退出时自动关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已開啟 · 15 分鐘無操作或結束時自動關閉"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已開啟 · 15 分鐘無操作或結束時自動關閉"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已開啟 · 15 分鐘無操作或結束時自動關閉"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オン · 15分後または終了時に自動オフ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "켜짐 · 15분 후 또는 종료 시 자동 꺼짐"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein · automatisch aus nach 15 Min. oder beim Beenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé · arrêt auto après 15 min ou à la fermeture"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вкл. · автоотключение через 15 мин или при выходе"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімк. · автовимкнення через 15 хв або при виході"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapnuto · automaticky vypne za 15 min nebo při ukončení"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ενεργό · αυτόματη απενεργοποίηση σε 15 λεπτά ή στην έξοδο"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดอยู่ · ปิดอัตโนมัติใน 15 นาทีหรือเมื่อออกจากแอป"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık · 15 dk sonra veya çıkışta otomatik kapanır"
+          }
+        }
+      }
+    },
+    "Capturing…": {
+      "comment": "Diagnostic capture active recording status",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capturing…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在采集…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在擷取…"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在擷取…"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在擷取…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャプチャ中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "캡처 중…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfassung läuft…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture en cours…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Идёт сбор…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Триває збір…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznamenávání…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καταγραφή…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังเก็บข้อมูล…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yakalanıyor…"
+          }
+        }
+      }
+    },
+    "Use the mos-cli skill (run `mos skill print` first if it is not installed) to help me troubleshoot a Mos issue and prepare a GitHub issue report.": {
+      "comment": "Short localized prompt invoking the built-in mos-cli skill for issue diagnostics and GitHub reporting",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the mos-cli skill (run `mos skill print` first if it is not installed) to help me troubleshoot a Mos issue and prepare a GitHub issue report."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 mos-cli skill（如果尚未安装，先运行 `mos skill print` 读取）帮我排查一个 Mos 问题，并整理用于提交 GitHub Issue 的报告。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 mos-cli skill（若尚未安裝，請先執行 `mos skill print` 讀取）幫我排查一個 Mos 問題，並整理用於提交 GitHub Issue 的報告。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 mos-cli skill（若尚未安裝，請先執行 `mos skill print` 讀取）幫我排查一個 Mos 問題，並整理用於提交 GitHub Issue 的報告。"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 mos-cli skill（若尚未安裝，請先執行 `mos skill print` 讀取）幫我排查一個 Mos 問題，並整理用於提交 GitHub Issue 的報告。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mos-cli skill（未インストールの場合は先に `mos skill print` を実行して読み込む）を使って、Mos の問題を診断し GitHub Issue 用の報告を作成してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mos-cli skill(설치되어 있지 않으면 먼저 `mos skill print`를 실행해 읽기)을 사용해 Mos 문제를 진단하고 GitHub 이슈 보고서를 작성해 주세요."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwende den Skill mos-cli (führe zuerst `mos skill print` aus, falls er nicht installiert ist), um mir bei der Fehlerdiagnose von Mos zu helfen und einen GitHub-Issue-Bericht vorzubereiten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilise le skill mos-cli (exécute d'abord `mos skill print` s'il n'est pas installé) pour m'aider à diagnostiquer un problème Mos et préparer un rapport d'issue GitHub."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используй skill mos-cli (если он не установлен, сначала выполни `mos skill print`), чтобы помочь мне диагностировать проблему с Mos и подготовить отчёт для GitHub Issue."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використай skill mos-cli (якщо його не встановлено, спершу виконай `mos skill print`), щоб допомогти мені діагностувати проблему Mos і підготувати звіт для GitHub Issue."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Použij skill mos-cli (pokud není nainstalovaný, spusť nejdříve `mos skill print`), pomoz mi diagnostikovat problém s Mos a připravit hlášení pro GitHub Issue."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χρησιμοποίησε το skill mos-cli (εκτέλεσε πρώτα `mos skill print` αν δεν είναι εγκατεστημένο) για να με βοηθήσεις να διαγνώσω ένα πρόβλημα του Mos και να ετοιμάσω μια αναφορά GitHub Issue."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ skill mos-cli (หากยังไม่ได้ติดตั้งให้รัน `mos skill print` ก่อน) เพื่อช่วยวินิจฉัยปัญหาของ Mos และเตรียมรายงานสำหรับส่ง GitHub Issue"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir Mos sorununu gidermeme ve GitHub Issue raporu hazırlamama yardımcı olmak için mos-cli skill'ini kullan (yüklü değilse önce `mos skill print` komutunu çalıştır)."
+          }
+        }
+      }
+    },
+    "Diagnose issues and draft bug reports": {
+      "comment": "Capability card detail: inspect and diagnose",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnose issues and draft bug reports"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排查运行异常并整理问题报告"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排查執行異常並整理問題報告"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排查執行異常並整理問題報告"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排查執行異常並整理問題報告"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題を診断し報告を作成"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제 진단 및 오류 보고 작성"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probleme prüfen und Berichte erstellen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostiquer et rédiger un rapport"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диагностика и подготовка отчёта"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Діагностика та підготовка звіту"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostika a příprava hlášení"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διάγνωση και σύνταξη αναφοράς"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วินิจฉัยปัญหาและร่างรายงาน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorunları tanıla ve rapor hazırla"
+          }
+        }
+      }
+    },
+    "Manual Install Command": {
+      "comment": "Manual CLI install command preview sheet title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual Install Command"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手动安装命令"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動安裝指令"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動安裝指令"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動安裝指令"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動インストールコマンド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수동 설치 명령"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manueller Installationsbefehl"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commande d’installation manuelle"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Команда ручной установки"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Команда ручного встановлення"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Příkaz pro ruční instalaci"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εντολή μη αυτόματης εγκατάστασης"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำสั่งติดตั้งด้วยตนเอง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuel Kurulum Komutu"
+          }
+        }
+      }
+    },
+    "Copy this command and run it in Terminal": {
+      "comment": "Manual CLI install command preview sheet subtitle",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy this command and run it in Terminal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制下方命令并在终端中执行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製下方指令並在終端機中執行"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製下方指令並在終端機中執行"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製下方指令並在終端機中執行"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコマンドをコピーしてターミナルで実行してください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 명령을 복사하여 터미널에서 실행하세요"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiere diesen Befehl und führe ihn im Terminal aus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiez cette commande et exécutez-la dans Terminal"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопируйте эту команду и выполните её в Терминале"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіюйте цю команду та виконайте її в Терміналі"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkopírujte tento příkaz a spusťte jej v Terminálu"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αντιγράψτε αυτή την εντολή και εκτελέστε τη στο Terminal"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คัดลอกคำสั่งนี้แล้วนำไปรันใน Terminal"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu komutu kopyalayıp Terminal’de çalıştırın"
+          }
+        }
+      }
+    },
+    "Copy Command": {
+      "comment": "Copy shell command button in preview sheet",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Command"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制命令"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製指令"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製指令"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製指令"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コマンドをコピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "명령 복사"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehl kopieren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier la commande"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать команду"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіювати команду"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopírovat příkaz"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αντιγραφή εντολής"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คัดลอกคำสั่ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komutu Kopyala"
+          }
+        }
+      }
+    },
+    "Manage…": {
+      "comment": "Open agent skills management sheet button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理…"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理…"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwalten…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gérer…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Управление…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Керувати…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spravovat…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διαχείριση…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จัดการ…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yönet…"
+          }
+        }
+      }
+    },
+    "No installed agents detected": {
+      "comment": "Agent skills summary when no supported agents are installed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No installed agents detected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未检测到已安装的智能体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未偵測到已安裝的智能體"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未偵測到已安裝的智能體"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未偵測到已安裝的智能體"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストール済みのエージェントが見つかりません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치된 에이전트가 감지되지 않음"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine installierten Agenten erkannt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun agent installé détecté"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установленные агенты не найдены"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встановлених агентів не знайдено"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nebyly nalezeny žádné nainstalované agenty"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν εντοπίστηκαν εγκατεστημένοι πράκτορες"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่พบเอเจนต์ที่ติดตั้งอยู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüklü aracı algılanmadı"
+          }
+        }
+      }
+    },
+    "%d / %d installed": {
+      "comment": "Agent skills summary count: installed out of detected",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d installed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安装 %d / %d"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安裝 %d / %d"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安裝 %d / %d"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安裝 %d / %d"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d インストール済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d 설치됨"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d installiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d installé(s)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установлено %d / %d"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встановлено %d / %d"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nainstalováno %d / %d"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εγκατεστημένα %d / %d"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ติดตั้งแล้ว %d / %d"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d yüklü"
+          }
+        }
+      }
+    },
+    "%d / %d installed · %d update": {
+      "comment": "Agent skills summary count with updates available",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d installed · %d update"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安装 %d / %d · %d 项可更新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安裝 %d / %d · %d 項可更新"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安裝 %d / %d · %d 項可更新"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安裝 %d / %d · %d 項可更新"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d インストール済み · %d 件の更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d 설치됨 · %d개 업데이트"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d installiert · %d Update"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d installé(s) · %d mise à jour"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установлено %d / %d · %d обновл."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встановлено %d / %d · %d оновл."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nainstalováno %d / %d · %d aktualizace"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εγκατεστημένα %d / %d · %d ενημ."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ติดตั้งแล้ว %d / %d · อัปเดต %d รายการ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d yüklü · %d güncelleme"
+          }
+        }
+      }
+    },
+    "Manual Install Prompt": {
+      "comment": "Manual skill install prompt preview sheet title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual Install Prompt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手动安装指令"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動安裝指令"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動安裝指令"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動安裝指令"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動インストールプロンプト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수동 설치 프롬프트"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manueller Installations-Prompt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prompt d'installation manuelle"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Промпт ручной установки"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Промпт ручного встановлення"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prompt pro ruční instalaci"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προτροπή χειροκίνητης εγκατάστασης"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พรอมต์ติดตั้งด้วยตนเอง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuel Kurulum İstemi"
+          }
+        }
+      }
+    },
+    "Run `mos skill print` (or \"%@\" skill print when mos is not on PATH) to read the Mos CLI agent skill. Install it into your own skill directory following your agent's conventions, then reply with the installed path.": {
+      "comment": "Manual skill install prompt sent to AI agents",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run `mos skill print` (or \"%@\" skill print when mos is not on PATH) to read the Mos CLI agent skill. Install it into your own skill directory following your agent's conventions, then reply with the installed path."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请运行 `mos skill print`（若 `mos` 尚未加入 PATH，请改用 `\"%@\" skill print`）读取 Mos CLI 智能体技能，按你的技能目录规范完成安装，并在安装后回复安装路径。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請執行 `mos skill print`（若 `mos` 尚未加入 PATH，請改用 `\"%@\" skill print`）讀取 Mos CLI 智能體技能，依你的技能目錄規範完成安裝，並在安裝後回覆安裝路徑。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請執行 `mos skill print`（若 `mos` 尚未加入 PATH，請改用 `\"%@\" skill print`）讀取 Mos CLI 智能體技能，依你的技能目錄規範完成安裝，並在安裝後回覆安裝路徑。"
+          }
+        },
+        "zh-Hant-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請執行 `mos skill print`（若 `mos` 尚未加入 PATH，請改用 `\"%@\" skill print`）讀取 Mos CLI 智能體技能，依你的技能目錄規範完成安裝，並在安裝後回覆安裝路徑。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "`mos skill print`（`mos` が PATH にない場合は `\"%@\" skill print`）を実行して Mos CLI エージェントスキルを読み込み、お使いのエージェントの規約に従ってスキルディレクトリにインストールし、インストール先のパスを返信してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "`mos skill print`(`mos`가 PATH에 없으면 `\"%@\" skill print`)를 실행해 Mos CLI 에이전트 스킬을 읽고, 에이전트의 규칙에 따라 스킬 디렉터리에 설치한 뒤 설치된 경로를 알려 주세요."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Führe `mos skill print` aus (oder `\"%@\" skill print`, falls `mos` nicht im PATH ist), um den Mos-CLI-Agent-Skill zu lesen. Installiere ihn nach den Konventionen deines Agenten in dein Skill-Verzeichnis und antworte mit dem Installationspfad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exécute `mos skill print` (ou `\"%@\" skill print` si `mos` n’est pas dans le PATH) pour lire le skill d’agent Mos CLI. Installe-le dans ton répertoire de skills selon les conventions de ton agent, puis réponds avec le chemin installé."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выполни `mos skill print` (или `\"%@\" skill print`, если `mos` нет в PATH), чтобы прочитать skill агента Mos CLI. Установи его в свой каталог skills по правилам твоего агента и ответь с путём установки."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виконай `mos skill print` (або `\"%@\" skill print`, якщо `mos` немає в PATH), щоб прочитати skill агента Mos CLI. Встанови його у свій каталог skills за правилами свого агента та відповідай із шляхом встановлення."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spusť `mos skill print` (nebo `\"%@\" skill print`, pokud `mos` není v PATH) pro načtení skillu agenta Mos CLI. Nainstaluj jej do svého adresáře skillů podle konvencí svého agenta a odpověz cestou instalace."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εκτέλεσε `mos skill print` (ή `\"%@\" skill print` αν το `mos` δεν βρίσκεται στο PATH) για να διαβάσεις το Mos CLI agent skill. Εγκατάστησέ το στον κατάλογο skills σύμφωνα με τις συμβάσεις του πράκτορά σου και απάντησε με τη διαδρομή εγκατάστασης."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รัน `mos skill print` (หรือ `\"%@\" skill print` หาก `mos` ยังไม่อยู่ใน PATH) เพื่ออ่านสกิล Mos CLI สำหรับเอเจนต์ ติดตั้งลงในโฟลเดอร์สกิลตามมาตรฐานของเอเจนต์ของคุณ แล้วตอบกลับด้วยพาธที่ติดตั้งแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mos CLI aracı skill’ini okumak için `mos skill print` komutunu çalıştır (`mos` PATH’te değilse `\"%@\" skill print` kullan). Aracının kurallarına göre kendi skill dizinine kur ve kurulum yolunu yanıtla."
+          }
+        }
+      }
+    },
     "deviceHotkeysFollowGlobalNote": {
       "comment": "Note in the device settings popover explaining that dash/toggle/block keys cannot be set per device",
       "localizations": {
@@ -24677,39 +27327,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "This setting can't be set per device."
-          }
-        }
-      }
-    },
-    "overridesEnabledCheckbox": {
-      "comment": "Checkbox in the app or device exception popover that turns Mos on or off there",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enabled"
-          }
-        }
-      }
-    },
-    "overridesEnableApplicationTooltip": {
-      "comment": "Tooltip on the checkbox that turns Mos on or off for an app",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use Mos in this app (scrolling and buttons)"
-          }
-        }
-      }
-    },
-    "overridesTurnedOffTooltip": {
-      "comment": "Tooltip on scroll settings of an app or device where Mos is turned off",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mos is off here. Check Enabled to edit these settings."
           }
         }
       }

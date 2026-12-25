@@ -27,20 +27,23 @@ mos set scroll.speed=3 scroll.duration=3.5
 
 ## 在终端配置例外应用
 
-终端可直接为单个应用配置独立的滚动行为:
+终端可直接为单个应用配置独立的滚动与按键策略:
 
 ```bash
-# 让 Safari 保持原生滚动
-mos app add /Applications/Safari.app inherit=false scroll.smooth=false
+# 让 Safari 保持原生滚动, 按键继续继承全局
+mos app add /Applications/Safari.app scrollMode=custom scroll.smooth=false
+
+# 为终端单独禁用按键映射, 不影响滚动规则
+mos app add /System/Applications/Utilities/Terminal.app buttonMode=disabled
 
 # 之后随时查看与调整
 mos app list
-mos app get /Applications/Safari.app inherit scroll.smooth
+mos app get /Applications/Safari.app scrollMode scroll.smooth buttonMode
 mos app set /Applications/Safari.app scroll.speed=2
 mos app remove /Applications/Safari.app
 ```
 
-`inherit=false` 使该条目采用自身的 `scroll.*` 值,替代全局滚动设置。
+`scrollMode` 与 `buttonMode` 相互独立 (可选 `inherit`, `custom` 或 `disabled`), 切离 `custom` 时保留该应用已保存的草案。
 
 ## 清除热键
 
@@ -78,3 +81,16 @@ mos --live set scroll.smooth=false
 ```
 
 退出码 3 表示 Mos 处于未运行状态,启动应用后重试即可。
+
+## 采集去隐私诊断信息
+
+诊断采集默认关闭以保证零运行时开销,使用前需先在 **Mos 偏好设置 → 基础 → 智能体集成** 中开启 **允许诊断采集**:
+
+```bash
+mos --json debug status
+mos --json debug doctor
+mos --json debug capture --seconds 8 --scope scroll
+mos --json debug off
+```
+
+完整交互排查流程与简短 Prompt 见 [AI 辅助排查与问题上报](/kb/zh/troubleshooting/ai-diagnostics/)。

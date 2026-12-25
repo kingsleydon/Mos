@@ -112,6 +112,10 @@ class Options {
     fileprivate var preservedUnknownApplications: [Any] = []
     /// 保留无法 decode 的设备原始 JSON 元素
     fileprivate var preservedUnknownDevices: [Any] = []
+    /// 迁移失败时禁止普通保存推进磁盘 schemaVersion, 避免下次启动跳过未完成的迁移步骤.
+    fileprivate var suppressSchemaVersionAdvance = false
+    /// 当磁盘原有 applications blob 外层损坏 (非 JSON 数组) 时开启写保护, 防止修改 allowlist 等同组字段覆写原始损坏数据.
+    fileprivate var protectedCorruptApplicationsBlob = false
     /// 批量更新事务深度 (> 0 时暂存脏组, 事务结束时按组去重统一派发观察者).
     fileprivate var batchUpdateDepth = 0
     fileprivate var batchedDirtyGroups: Set<OptionsGroup> = []
@@ -227,7 +231,9 @@ extension Options {
         #endif
         guard !AppRuntime.isRunningXCTest else { return }
         UserDefaults.standard.set("optionsExist", forKey: OptionItem.General.OptionsExist)
-        OptionsMigrator.writeCurrentVersionIfNotDowngrading(to: .standard)
+        if !suppressSchemaVersionAdvance {
+            OptionsMigrator.writeCurrentVersionIfNotDowngrading(to: .standard)
+        }
         for group in groups { save(group: group) }
     }
 }
@@ -240,11 +246,16 @@ extension Options {
     // 从 UserDefaults 中读取到 currentOptions
     func readOptions() {
         // 配置项如果不存在则尝试用当前设置(默认设置)保存一次
+        suppressSchemaVersionAdvance = false
+        protectedCorruptApplicationsBlob = false
         if UserDefaults.standard.object(forKey: OptionItem.General.OptionsExist) == nil {
             saveOptions()
         } else if !AppRuntime.isRunningXCTest {
             // 启动期幂等顺序迁移 (v1 -> v2, 降级保护不覆写更高版本号)
-            OptionsMigrator.migrateIfNeeded(defaults: .standard)
+            let migrationReport = OptionsMigrator.migrateIfNeeded(defaults: .standard)
+            if migrationReport.failed {
+                suppressSchemaVersionAdvance = true
+            }
         }
         // 锁定
         readingOptionsLock = true
@@ -268,8 +279,12 @@ extension Options {
             self[keyPath: path] = LoginServiceKit.isExistLoginItems(at: Bundle.main.bundlePath)
         case let .bool(key, whenMissing, path):
             self[keyPath: path] = defaults.object(forKey: key) == nil ? whenMissing : defaults.bool(forKey: key)
-        case let .double(key, whenMissing, path):
-            self[keyPath: path] = defaults.object(forKey: key) as? Double ?? whenMissing()
+        case let .double(key, whenMissing, isValid, path):
+            if let stored = defaults.object(forKey: key) as? Double, isValid(stored) {
+                self[keyPath: path] = stored
+            } else {
+                self[keyPath: path] = whenMissing()
+            }
         case let .hotkey(key, defaultValue, path):
             self[keyPath: path] = OptionsCodec.loadScrollHotkey(from: defaults, forKey: key, default: defaultValue())
         case .buttonBindings:
@@ -310,13 +325,17 @@ extension Options {
             break // 状态源是系统登录项 (GeneralOptionsEffects 对账), 不写 UserDefaults
         case let .bool(key, _, path):
             defaults.set(self[keyPath: path], forKey: key)
-        case let .double(key, _, path):
+        case let .double(key, _, _, path):
             defaults.set(self[keyPath: path], forKey: key)
         case let .hotkey(key, _, path):
             OptionsCodec.saveScrollHotkey(self[keyPath: path], to: defaults, forKey: key)
         case .buttonBindings:
             saveButtonBindingsData()
         case let .applications(key):
+            if protectedCorruptApplicationsBlob {
+                NSLog("Options: skipping save of applications blob because original stored blob failed outer JSON decode")
+                return
+            }
             do {
                 let applicationsData = try OptionsCodec.encodeApplications(
                     application.applications.allElements,
@@ -356,7 +375,13 @@ extension Options {
         return OptionsCodec.decodeButtonBindingsWithUnknowns(from: data).bindings
     }
 
-    /// 整体替换按钮绑定 (config import 用): 同时替换未知元素保留区, 保证落盘即文档内容
+    /// 整体替换按钮绑定 (config import 用): 同时替换未知元素保留区, 保留原始索引位置保证仲裁声明顺序稳定
+    func replaceButtonBindings(_ bindings: [ButtonBinding], preservedIndexedUnknowns: [PreservedUnknownItem]) {
+        preservedUnknownBindings = preservedIndexedUnknowns
+        buttons.binding = bindings
+    }
+
+    /// 整体替换按钮绑定兼容重载 (无显式索引时按尾部顺序保留)
     func replaceButtonBindings(_ bindings: [ButtonBinding], preservedUnknowns: [Any]) {
         preservedUnknownBindings = preservedUnknowns.enumerated().map { idx, element in
             PreservedUnknownItem(originalIndex: bindings.count + idx, rawJSON: element)
@@ -364,8 +389,9 @@ extension Options {
         buttons.binding = bindings
     }
 
-    /// 整体替换应用列表 (config import 用): 同时替换未知应用保留区
+    /// 整体替换应用列表 (config import 用): 同时替换未知应用保留区并解除损坏 blob 写保护
     func replaceApplications(_ applications: [Application], preservedUnknowns: [Any]) {
+        protectedCorruptApplicationsBlob = false
         preservedUnknownApplications = preservedUnknowns
         application.applications = EnhanceArray<Application>(
             withArray: applications,
@@ -451,12 +477,16 @@ extension Options {
         guard let data = rawValue as? Data else {
             if rawValue != nil {
                 NSLog("Applications data has wrong type: \(type(of: rawValue)), leaving untouched and using empty list")
+                protectedCorruptApplicationsBlob = true
             }
             preservedUnknownApplications = []
             return makeArray([])
         }
 
         let decoded = OptionsCodec.decodeApplicationsWithUnknowns(from: data)
+        if !decoded.wasOuterArrayValid {
+            protectedCorruptApplicationsBlob = true
+        }
         preservedUnknownApplications = decoded.unknownElements
         return makeArray(decoded.applications)
     }

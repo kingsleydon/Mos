@@ -269,10 +269,6 @@ enum OptionsCodec {
         let wasOuterArrayValid: Bool
     }
 
-    /// 分层容错解码 applications 数组:
-    /// - 单条 Application 解码失败或未来格式不兼容 → 保留到 unknownElements, 不清空其他合法应用
-    /// - 单条 Application 内部含未知 ButtonBinding → 由 Application.init(from:) 保留到单应用 preservedUnknownButtonBindings
-    /// - 重复 path → 按最后生效项去重, 避免运行时 / CLI / UI 命中分歧
     /// 逐条容错解码 JSON 数组: 解码失败 (或 accept 拒绝) 的元素原样保留, 供回写时合并. 外层不是数组时返回 nil
     static func decodeElementsWithUnknowns<T: Decodable>(
         _ type: T.Type, from data: Data, accept: (T) -> Bool = { _ in true }
@@ -306,6 +302,10 @@ enum OptionsCodec {
         return try JSONSerialization.data(withJSONObject: merged)
     }
 
+    /// 分层容错解码 applications 数组:
+    /// - 单条 Application 解码失败或未来格式不兼容 → 保留到 unknownElements, 不清空其他合法应用
+    /// - 单条 Application 内部含未知 ButtonBinding → 由 Application.init(from:) 保留到单应用 preservedUnknownButtonBindings
+    /// - 重复 path → 按最后生效项去重, 避免运行时 / CLI / UI 命中分歧
     static func decodeApplicationsWithUnknowns(from data: Data) -> DecodedApplicationsResult {
         guard case let (decoded, unknowns)? = decodeElementsWithUnknowns(Application.self, from: data, accept: { !$0.path.isEmpty }) else {
             NSLog("Applications data is not a JSON array, returning empty")

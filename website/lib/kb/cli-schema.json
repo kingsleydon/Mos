@@ -44,6 +44,11 @@
       "name" : "skill",
       "summary" : "Install or print the companion agent skill",
       "usage" : "skill install|print"
+    },
+    {
+      "name" : "debug",
+      "summary" : "Collect opt-in sanitized diagnostics for troubleshooting and bug reports",
+      "usage" : "debug status|doctor|capture|off"
     }
   ],
   "protocolVersion" : 1,
@@ -278,7 +283,7 @@
       "default" : [
 
       ],
-      "help" : "Scroll settings this app overrides (others follow the global settings), e.g. [\"speed\",\"step\"]; [] inherits everything. Values come from scroll.*; setting a scroll.* field of an app that already overrides some settings adds that setting",
+      "help" : "Scroll settings this app overrides when scrollMode is custom (others follow the global settings), e.g. [\"speed\",\"step\"]. Values come from scroll.*; setting a scroll.* field adds its setting",
       "keyPath" : "overrides",
       "kind" : "scrollSettings",
       "nullable" : false,

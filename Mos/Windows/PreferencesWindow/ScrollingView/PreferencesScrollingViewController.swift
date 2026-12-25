@@ -82,6 +82,16 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
         syncViewWithOptions()
     }
 
+    override func viewWillDisappear() {
+        super.viewWillDisappear()
+        cancelRecording()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+        keyRecorder.stopRecording()
+    }
+
     override func prepare(for segue: NSStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
         if let smoothPopover = segue.destinationController as? ScrollSmoothDetailSettingsPopoverViewController {
@@ -111,10 +121,19 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
         syncViewWithOptions()
     }
     
-    // 加速键 - 点击触发录制
-    @IBAction func dashKeyButtonClick(_ sender: NSButton) {
+    private func startRecording(from sender: NSButton) {
+        guard isTargetApplicationScrollEditable() else { return }
         currentRecordingPopup = sender
         keyRecorder.startRecording(from: sender, mode: .singleKey)
+    }
+    private func cancelRecording() {
+        keyRecorder.stopRecording()
+        currentRecordingPopup = nil
+    }
+
+    // 加速键 - 点击触发录制
+    @IBAction func dashKeyButtonClick(_ sender: NSButton) {
+        startRecording(from: sender)
     }
     // 加速键 - 清除绑定
     @IBAction func dashKeyDelButtonClick(_ sender: NSButton) {
@@ -123,8 +142,7 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
     }
     // 转换键 - 点击触发录制
     @IBAction func toggleKeyButtonClick(_ sender: NSButton) {
-        currentRecordingPopup = sender
-        keyRecorder.startRecording(from: sender, mode: .singleKey)
+        startRecording(from: sender)
     }
     // 转换键 - 清除绑定
     @IBAction func toggleKeyDelButtonClick(_ sender: NSButton) {
@@ -133,8 +151,7 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
     }
     // 禁用键 - 点击触发录制
     @IBAction func disableKeyButtonClick(_ sender: NSButton) {
-        currentRecordingPopup = sender
-        keyRecorder.startRecording(from: sender, mode: .singleKey)
+        startRecording(from: sender)
     }
     // 禁用键 - 清除绑定
     @IBAction func disableKeyDelButtonClick(_ sender: NSButton) {
@@ -190,6 +207,7 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
     // 重置
     @IBAction func resetToDefaultClick(_ sender: NSButton) {
         // 覆盖层上下文: 恢复为全局设定 (取消全部覆盖, 包括与全局恰好一致的)
+        guard isTargetApplicationScrollEditable() else { return }
         if let profile = currentScrollProfile {
             profile.inherit(profile.supportedSettings)
         } else {
@@ -206,20 +224,24 @@ class PreferencesScrollingViewController: NSViewController, ScrollOptionsContext
 extension PreferencesScrollingViewController {
     // 同步界面与设置
     func syncViewWithOptions() {
+        // 仅全局, custom 应用与启用的设备允许编辑; 停用时整页淡化
+        let isDisabled = isTargetApplicationScrollDisabled()
+        if !isTargetApplicationScrollEditable() { cancelRecording() }
+        view.alphaValue = isDisabled ? 0.55 : 1.0
         // 滚动配置 (覆盖层上下文中为合并后的生效值)
         let scroll = getTargetApplicationScrollOptions()
         // 平滑
-        scrollSmoothCheckBox.state = NSControl.StateValue(rawValue: scroll.smooth ? 1 : 0)
+        scrollSmoothCheckBox.state = NSControl.StateValue(rawValue: (!isDisabled && scroll.smooth) ? 1 : 0)
         scrollSmoothCheckBox.isEnabled = isSettingEditable(.smooth)
         // 翻转
-        scrollReverseCheckBox.state = NSControl.StateValue(rawValue: scroll.reverse ? 1 : 0)
+        scrollReverseCheckBox.state = NSControl.StateValue(rawValue: (!isDisabled && scroll.reverse) ? 1 : 0)
         scrollReverseCheckBox.isEnabled = isSettingEditable(.reverse)
         // 加速键
-        updateHotkeyButton(dashKeyBindButton, delButton: dashKeyDelButton, hotkey: scroll.dash, enabled: isSettingEditable(.dash))
+        updateHotkeyButton(dashKeyBindButton, delButton: dashKeyDelButton, hotkey: isDisabled ? nil : scroll.dash, enabled: isSettingEditable(.dash))
         // 转换键
-        updateHotkeyButton(toggleKeyBindButton, delButton: toggleKeyDelButton, hotkey: scroll.toggle, enabled: isSettingEditable(.toggle))
+        updateHotkeyButton(toggleKeyBindButton, delButton: toggleKeyDelButton, hotkey: isDisabled ? nil : scroll.toggle, enabled: isSettingEditable(.toggle))
         // 禁用键
-        updateHotkeyButton(disableKeyBindButton, delButton: disableKeyDelButton, hotkey: scroll.block, enabled: isSettingEditable(.block))
+        updateHotkeyButton(disableKeyBindButton, delButton: disableKeyDelButton, hotkey: isDisabled ? nil : scroll.block, enabled: isSettingEditable(.block))
         // 步长
         let step = scroll.step
         let isStepEditable = isSettingEditable(.step)
@@ -254,7 +276,7 @@ extension PreferencesScrollingViewController {
     }
     // 更新重置按钮状态与显示
     func updateResetButtonState() {
-        let shouldShowResetButton = currentScrollProfile.map { !$0.disabled && differsFromGlobal() } ?? differsFromDefaults()
+        let shouldShowResetButton = currentScrollProfile == nil ? differsFromDefaults() : differsFromGlobal()
         // 动画过渡
         NSAnimationContext.runAnimationGroup({ context in
             context.duration = ANIMATION.duration
@@ -352,6 +374,10 @@ extension PreferencesScrollingViewController {
 // MARK: - KeyRecorderDelegate
 extension PreferencesScrollingViewController: KeyRecorderDelegate {
     func onEventRecorded(_ recorder: KeyRecorder, didRecordEvent event: InputEvent, isDuplicate: Bool) {
+        guard isTargetApplicationScrollEditable() else {
+            currentRecordingPopup = nil
+            return
+        }
         guard let popup = currentRecordingPopup else { return }
 
         let hotkey = ScrollHotkey(from: event)
@@ -448,16 +474,16 @@ extension PreferencesScrollingViewController {
         for (setting, label) in settingLabels {
             guard let label = label else { continue }
             let isOverridden = differing.contains(setting)
-            label.textColor = isOverridden && !profile.disabled ? NSColor.labelColor : NSColor.secondaryLabelColor
-            if profile.disabled {
-                label.toolTip = NSLocalizedString("overridesTurnedOffTooltip", comment: "Tooltip on scroll settings of an app or device where Mos is turned off")
+            label.textColor = isOverridden ? NSColor.labelColor : NSColor.secondaryLabelColor
+            if !profile.isEditable {
+                label.toolTip = nil
             } else if !isSettingEditable(setting) {
                 label.toolTip = NSLocalizedString("scrollSettingNotPerDeviceTooltip", comment: "Tooltip on scroll settings that cannot be overridden per device")
             } else {
                 label.toolTip = isOverridden ? nil : NSLocalizedString("scrollSettingInheritedTooltip", comment: "Tooltip on scroll settings that currently follow the global settings")
             }
             guard case let (button, offset)? = inheritButtons[setting] else { continue }
-            button.isHidden = !isOverridden || profile.disabled
+            button.isHidden = !isOverridden
             // 标题右对齐, 按钮紧贴文字左侧
             let textWidth = ceil(label.attributedStringValue.size().width)
             offset.constant = -(textWidth + 6)

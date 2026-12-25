@@ -110,6 +110,42 @@ final class LogiCenter {
     // MARK: - Reporting refresh
     func refreshReportingStates() { manager.refreshReportingStates() }
 
+    #if DEBUG
+    internal func refreshReportingStatesNowForTests() {
+        manager.refreshReportingStatesNowForTests()
+    }
+
+    internal func probePrimaryDPIStateForTests(
+        timeout: TimeInterval = 5.0,
+        completion: @escaping (LogiDeviceSession.DebugDPIProbeResult) -> Void
+    ) {
+        manager.probePrimaryDPIStateForTests(timeout: timeout, completion: completion)
+    }
+
+    internal func setPrimaryDPIForTests(
+        _ dpi: UInt16,
+        timeout: TimeInterval = 5.0,
+        completion: @escaping (Bool) -> Void
+    ) {
+        manager.setPrimaryDPIForTests(dpi, timeout: timeout, completion: completion)
+    }
+
+    internal func probePrimarySmartShiftModeForTests(
+        timeout: TimeInterval = 5.0,
+        completion: @escaping (LogiDeviceSession.DebugSmartShiftProbeResult) -> Void
+    ) {
+        manager.probePrimarySmartShiftModeForTests(timeout: timeout, completion: completion)
+    }
+
+    internal func setPrimarySmartShiftModeForTests(
+        _ mode: UInt8,
+        timeout: TimeInterval = 5.0,
+        completion: @escaping (Bool) -> Void
+    ) {
+        manager.setPrimarySmartShiftModeForTests(mode, timeout: timeout, completion: completion)
+    }
+    #endif
+
     // MARK: - Debug panel
     func showDebugPanel() {
         #if DEBUG
@@ -135,6 +171,13 @@ final class LogiCenter {
         #endif
         registry.setUsage(source: source, codes: codes)
     }
+    func setUsage(source: UsageSource, requirements: Set<UsageRequirement>) {
+        #if DEBUG
+        let codes = Set(requirements.map { $0.code })
+        LogiTrace.log("[Center] setUsage source=\(source) codes=\(LogiTrace.codes(codes))")
+        #endif
+        registry.setUsage(source: source, requirements: requirements)
+    }
     func usages(of code: UInt16) -> [UsageSource] {
         return registry.usages(of: code)
     }
@@ -152,4 +195,7 @@ final class LogiCenter {
     static let conflictChanged       = LogiSessionManager.conflictChangedNotification
     static let buttonEventRelay      = LogiSessionManager.buttonEventNotification
     static let rawButtonEvent        = NSNotification.Name("LogiRawButtonEvent")  // Step 4 fills in posters
+    #if DEBUG
+    static let debugButtonDispatchCompleted = NSNotification.Name("LogiDebugButtonDispatchCompleted")
+    #endif
 }
